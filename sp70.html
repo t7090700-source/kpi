@@ -54,7 +54,7 @@ footer { margin-top:22px; font-size:12.5px; color:var(--mute); }
 <body>
 <div class="wrap">
   <h1>ตัวชี้วัดทันตสาธารณสุข จังหวัดมุกดาหาร ปี 2570 — ทุกสังกัด รายอำเภอ</h1>
-  <div class="sub">Service Plan สาขาสุขภาพช่องปาก · เฉพาะตัวชี้วัดที่ดึงจาก HDC ได้ 8 ข้อ (ไม่รวมข้อ 4.2 หมอพร้อม · 4.3 คิวนัด · 5 ผู้ต้องขัง)</div>
+  <div class="sub">Service Plan สาขาสุขภาพช่องปาก · ดึงจาก HDC 8 ข้อ · ข้อ 5 ผู้ต้องขัง กรอกตัวเลขจากผู้รับผิดชอบ (ไม่รวมข้อ 4.2 หมอพร้อม · 4.3 คิวนัด)</div>
 
   <div class="toolbar">
     <label>ปีงบประมาณ <select id="year"></select></label>
@@ -80,6 +80,13 @@ const API = "https://api-hdc.moph.go.th/v1/reports/province/data/";
 const THAI_MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const TEAL="#1d7268", GREEN="#2e9e5b", RED="#e05a4d", SAND="#d9a15c";
 const VISIT_TARGET = 152850;
+// ข้อ 5 ผู้ต้องขังได้รับบริการทันตกรรม (เป้าร้อยละ 80) — HDC สาธารณะแยกรายหน่วย 22799 (เรือนจำจังหวัดมุกดาหาร) ไม่ได้
+// จึงให้ผู้รับผิดชอบกรอก: served = ผู้ต้องขังที่ได้รับบริการทันตกรรม (คน, จาก HDC หน่วย 22799), total = ผู้ต้องขังทั้งหมด (คน, จากเรือนจำ)
+const PRISON = {
+  2569: { pct: 78.01, asof: "30 ก.ย. 2569", src: "ทีมทันตกรรมเรือนจำ" },
+  2570: { served: null, total: null, asof: "", src: "HDC หน่วย 22799 / เรือนจำจังหวัดมุกดาหาร" }
+};
+const PRISON_TARGET = 80;
 
 // kind: pct = ร้อยละ A/B เทียบเป้า · count = จำนวน
 const IND = [
@@ -175,6 +182,12 @@ function render(data, year){
       else { big=fmt(d.A); tg="หน่วย: "+ind.unit+" · รอเป้าหมาย"; }
     }
     cards.insertAdjacentHTML("beforeend",`<div class="card"><div class="lbl">ข้อ ${ind.no} · ${ind.short}</div><div class="big ${cls}">${big}</div><div class="tg">${tg}</div></div>`); });
+  { const P=PRISON[year]||{}; const pp = P.pct!=null ? P.pct : (P.served!=null&&P.total ? P.served/P.total*100 : null);
+    const big = pp==null ? "รอข้อมูล" : pp.toFixed(2)+"%"; const cls = pp==null ? "" : (pp>=PRISON_TARGET?"pass":"fail");
+    let tg = "เป้า ร้อยละ "+PRISON_TARGET+" · กรอกโดยผู้รับผิดชอบ";
+    if(P.served!=null&&P.total) tg = fmt(P.served)+" / "+fmt(P.total)+" คน · "+(P.asof?"ณ "+P.asof:"");
+    else if(P.pct!=null) tg = "เป้า ร้อยละ "+PRISON_TARGET+" · "+P.src+" ณ "+P.asof;
+    cards.insertAdjacentHTML("beforeend",`<div class="card"><div class="lbl">ข้อ 5 · ผู้ต้องขังได้รับบริการทันตกรรม</div><div class="big ${cls}">${big}</div><div class="tg">${tg}</div></div>`); }
   // ---- matrix
   const names={}; IND.forEach(ind=>{ const d=data[ind.key]; if(d) d.rows.forEach(r=>names[r.code]=r.name); });
   const codes=Object.keys(names).sort();
