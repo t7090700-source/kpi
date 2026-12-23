@@ -54,7 +54,7 @@ footer { margin-top:22px; font-size:12.5px; color:var(--mute); }
 <body>
 <div class="wrap">
   <h1>ตัวชี้วัดทันตสาธารณสุข จังหวัดมุกดาหาร ปี 2570 — ทุกสังกัด รายอำเภอ</h1>
-  <div class="sub">Service Plan สาขาสุขภาพช่องปาก · ดึงจาก HDC 8 ข้อ · ข้อ 5 ผู้ต้องขัง กรอกตัวเลขจากผู้รับผิดชอบ (ไม่รวมข้อ 4.2 หมอพร้อม · 4.3 คิวนัด)</div>
+  <div class="sub">Service Plan สาขาสุขภาพช่องปาก · ดึงจาก HDC 6 ข้อ · ข้อ 5 ผู้ต้องขัง กรอกตัวเลขจากผู้รับผิดชอบ (ไม่รวมข้อ 4.2 หมอพร้อม · 4.3 คิวนัด)</div>
 
   <div class="toolbar">
     <label>ปีงบประมาณ <select id="year"></select></label>
@@ -90,15 +90,9 @@ const PRISON_TARGET = 80;
 
 // kind: pct = ร้อยละ A/B เทียบเป้า · count = จำนวน
 const IND = [
-  { key:"cf05", no:"1", short:"เด็ก 0–5 ปี ฟันดีไม่ผุ", kind:"pct", target:83, src:"กรมอนามัย",
-    def:"A = เด็ก 0–5 ปี ฟันดีไม่มีผุ · B = เด็กที่ได้รับการตรวจช่องปาก", colA:"ฟันดีไม่ผุ (A)", colB:"ตรวจ (B)",
-    reports:["abt2t2k4z4xeqzytwbave"], map:r=>r[0].map(x=>({code:x.a_code,name:x.a_name,A:+x.a||0,B:+x.b||0})) },
   { key:"ex612", no:"2.1", short:"เด็ก 6–12 ปี ได้รับการตรวจช่องปาก", kind:"pct", target:50, src:"กบรส.",
     def:"A = เด็ก 6–12 ปีที่ได้รับการตรวจช่องปาก · B = เด็ก 6–12 ปีในเขตรับผิดชอบ", colA:"ตรวจ (A)", colB:"เด็ก 6–12 ปี (B)",
     reports:["43ce04569a6a81b4577daa7e5dc07b3c"], map:r=>ohsp(r[0]) },
-  { key:"cf12", no:"2.2", short:"เด็ก 6–12 ปี ฟันดีไม่ผุ", kind:"pct", target:80, src:"กบรส.",
-    def:"A = เด็ก 6–12 ปี ฟันดีไม่มีผุ · B = เด็ก 6–12 ปีที่ได้รับการตรวจช่องปาก", colA:"ฟันดีไม่ผุ (A)", colB:"ตรวจ (B)",
-    reports:["abt2t2k4z4xeqzytwbave"], map:r=>r[0].map(x=>({code:x.a_code,name:x.a_name,A:+x.a_6_12||0,B:+x.b_6_12||0})) },
   { key:"seal", no:"2.3", short:"เด็ก 6–12 ปี เคลือบหลุมร่องฟันกรามแท้", kind:"pct", target:20, src:"กรมอนามัย",
     def:"A = เด็ก 6–12 ปีที่ได้รับการเคลือบหลุมร่องฟันกรามแท้ · B = เด็ก 6–12 ปีในเขตรับผิดชอบ", colA:"เคลือบ (A)", colB:"เด็ก 6–12 ปี (B)",
     reports:["8b6e9aa2219613b9b6443a7724b7fd04"], map:r=>ohsp(r[0]) },
@@ -109,7 +103,7 @@ const IND = [
     def:"ผู้ป่วยนอกที่รับบริการทันตกรรม รวมทุกสิทธิ (ครั้ง) · เป้าจังหวัด 152,850 ครั้ง", colA:"ครั้ง",
     reports:["1b7a1fcbcd6cc2abae4c26d17d2b7045"], map:r=>r[0].map(x=>({code:x.a_code,name:x.a_name,A:+x.result||0})) },
   { key:"dent", no:"6", short:"ฟันเทียม", kind:"count", unit:"ราย", src:"กรมอนามัย",
-    def:"ใส่ฟันเทียมถอดได้ทั้งปาก/เกือบทั้งปาก รวมกลุ่มก่อนวัยสูงอายุและผู้สูงอายุ (ราย) · รอเป้าหมาย", colA:"ราย",
+    def:"ใส่ฟันเทียมถอดได้ทั้งปาก/เกือบทั้งปาก รวมกลุ่มก่อนวัยสูงอายุและผู้สูงอายุ (ราย)", colA:"ราย",
     reports:["8faa4dcd6a3b538eeef06383ff1fe41c","0bbcba70dfcb5a9581214c43ddde7bee"],
     map:r=>{ const m={}; r.forEach(rows=>rows.forEach(x=>{ const c=x.a_code; m[c]=m[c]||{code:c,name:x.a_name,A:0}; m[c].A+=(+x.result||0)+(+x.result1||0); })); return Object.values(m); } },
   { key:"eld", no:"7", short:"ผู้สูงอายุเสี่ยงด้านช่องปาก (กลุ่มเป้าหมาย)", kind:"count", unit:"คน", src:"กรมอนามัย", prevYear:true,
@@ -179,7 +173,7 @@ function render(data, year){
       if(ind.kind==="pct"){ big=d.p==null?"–":d.p.toFixed(2)+"%"; cls=d.p==null?"":(d.p>=ind.target?"pass":"fail"); tg="เป้า ร้อยละ "+ind.target; }
       else if(ind.key==="visit"){ big=fmt(d.A); const pp=d.A/VISIT_TARGET*100; cls=pp>=100?"pass":""; tg="เป้า "+fmt(VISIT_TARGET)+" ครั้ง · ได้ "+pp.toFixed(1)+"%"; }
       else if(ind.key==="eld"){ big=fmt(d.A); tg="ต้องดูแลร้อยละ 70 = "+fmt(Math.ceil(d.A*0.7))+" คน · ฐานปี "+d.dataYear; }
-      else { big=fmt(d.A); tg="หน่วย: "+ind.unit+" · รอเป้าหมาย"; }
+      else { big=fmt(d.A); tg="หน่วย: "+ind.unit; }
     }
     cards.insertAdjacentHTML("beforeend",`<div class="card"><div class="lbl">ข้อ ${ind.no} · ${ind.short}</div><div class="big ${cls}">${big}</div><div class="tg">${tg}</div></div>`); });
   { const P=PRISON[year]||{}; const pp = P.pct!=null ? P.pct : (P.served!=null&&P.total ? P.served/P.total*100 : null);
