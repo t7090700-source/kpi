@@ -280,7 +280,7 @@ function barChart(id,rows,target,max,label){
     ctx.save();ctx.strokeStyle="#1F2E26";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(p,a.top);ctx.lineTo(p,a.bottom);ctx.stroke();
     ctx.fillStyle="#1F2E26";ctx.font=f(12,600);ctx.textAlign="center";ctx.fillText("เป้า "+target+"%",p,a.top-6);
     ctx.textAlign="left";ctx.textBaseline="middle";ctx.font=f(13,600);
-    ch.getDatasetMeta(0).data.forEach((b,i)=>{const t=label(rows[i]),w=ctx.measureText(t).width,x=b.x+6;
+    ch.getDatasetMeta(0).data.forEach((b,i)=>{const t=label(rows[i]),w=ctx.measureText(t).width,x=Math.min(b.x+6,ch.width-w-3);
       ctx.fillStyle="rgba(255,255,255,.88)";ctx.fillRect(x-2,b.y-9,w+4,18);ctx.fillStyle="#1F2E26";ctx.fillText(t,x,b.y);});
     ctx.restore();}};
   charts[id]=new Chart(document.getElementById(id),{type:"bar",
