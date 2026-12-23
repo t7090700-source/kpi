@@ -78,8 +78,8 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
 @media (max-width:860px){
   .prog { grid-template-columns:minmax(0,1fr) auto; }
   .prog .bar { grid-column:1/-1; }
-  .prog .ph.hide-sm { display:none; }
-  .prog .r-pct { grid-column:1/-1; text-align:right; margin-top:-4px; }
+  .prog .ph { display:none; }
+  .prog .r-end { grid-column:1/-1; display:flex; gap:10px; align-items:baseline; justify-content:space-between; margin-top:-2px; }
   .row2 { grid-template-columns:1fr; }
 }
 @media (max-width:560px){ body{padding:12px} .prog .r-val{font-size:20px} h1{font-size:19px} }
@@ -226,14 +226,14 @@ function renderProg(data, year){
     if(k) h += `<div class="sep"></div>`;
     const det = ind.kind==="visit" ? `เป้าทั้งปี ${fmt(VISIT_TARGET)} ครั้ง` : (d&&!d.empty?`${fmt(d.A)} จาก ${fmt(d.B)} คน · `:'')+`เป้า ${ind.target}%`;
     h += `<div class="r-name"><b>ข้อ ${ind.no} ${ind.name}</b><span>${det} · <span class="who">${ind.who}</span></span></div>`;
-    if(!d || d.empty){ h += `<div class="r-val nodata">–</div><div class="bar"></div><div class="r-pct nodata">${d?'ยังไม่มีข้อมูล':'ดึงไม่สำเร็จ'}</div>`; return; }
+    if(!d || d.empty){ h += `<div class="r-val nodata">–</div><div class="bar"></div><div class="r-end r-pct nodata">${d?'ยังไม่มีข้อมูล':'ดึงไม่สำเร็จ'}</div>`; return; }
     const ofT = ind.kind==="visit" ? d.p : d.p/ind.target*100;
     const good = ofT >= pace, col = good ? '#1E7F7A' : '#B4432E';
     const val = ind.kind==="visit" ? `${fmt(d.A)}<small> ครั้ง</small>` : f2(d.p);
     const pv = q && !q.empty ? `<div class="r-prev">ปี ${year-1}: ${ind.kind==="visit"?fmt(q.A)+' ครั้ง':f2(q.p)}</div>` : '';
     h += `<div class="r-val" style="color:${col}">${val}</div>
       <div class="bar"><i style="width:${Math.max(1.5,Math.min(100,ofT))}%;background:${col}"></i>${pace<100?`<div class="pace" style="left:${pace}%"></div>`:''}</div>
-      <div><div class="r-pct" style="color:${col}">${ofT.toFixed(0)}%<small> ของเป้า</small></div>${pv}</div>`;
+      <div class="r-end"><div class="r-pct" style="color:${col}">${ofT.toFixed(0)}%<small> ของเป้า</small></div>${pv}</div>`;
   });
   el.innerHTML = h;
 }
