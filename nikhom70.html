@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPI 2570 อำเภอนิคมคำสร้อย — ทันตสาธารณสุข</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family:"Prompt",-apple-system,"Segoe UI","Sarabun","Noto Sans Thai",Tahoma,sans-serif;
+  background:#f4f6f8; color:#1f2933; line-height:1.5; padding:20px; }
+.wrap { max-width:1160px; margin:0 auto; }
+h1 { font-size:22px; color:#0f5132; }
+.sub { font-size:13px; color:#52606d; margin-top:2px; }
+h2 { font-size:17px; color:#0f5132; margin:26px 0 4px; }
+.hint { font-size:12.5px; color:#6b7785; margin-bottom:10px; }
+.toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0 4px; }
+.toolbar label { font-size:13px; color:#52606d; }
+.toolbar select, .toolbar button { font:inherit; font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid #c4ccd4; background:#fff; cursor:pointer; }
+.toolbar button { background:#0f7a3d; color:#fff; border-color:#0f7a3d; font-weight:600; }
+.toolbar button:disabled { opacity:.6; cursor:default; }
+#status { font-size:12.5px; color:#6b7785; margin-left:auto; }
+.err{ background:#fdeceb; border:1px solid #f3c1bd; color:#9b2c25; padding:12px 14px; border-radius:10px; margin:12px 0; font-size:13.5px; display:none; }
+.panel { background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:14px 18px; }
+.pass{color:#0f7a3d}.fail{color:#c0392b}.nodata{color:#8a95a1}
+
+/* ส่วนที่ 1: ผลงานเทียบเป้า */
+.prog { display:grid; grid-template-columns:minmax(0,260px) 130px minmax(0,1fr) 120px; gap:6px 14px; align-items:center; }
+.prog .ph { font-size:12px; color:#6b7785; position:relative; height:20px; }
+.prog .r-name b { font-size:15px; display:block; line-height:1.35; }
+.prog .r-name span { font-size:12px; color:#52606d; }
+.prog .r-name .who { color:#4A3680; font-weight:600; }
+.prog .r-val { text-align:right; font-size:24px; font-weight:700; line-height:1.2; white-space:nowrap; }
+.prog .r-val small { font-size:13px; }
+.prog .bar { height:22px; background:#eef1f4; border-radius:11px; position:relative; }
+.prog .bar i { position:absolute; left:0; top:0; bottom:0; border-radius:11px; }
+.prog .pace { position:absolute; top:-6px; bottom:-6px; border-left:2px dashed #C2621B; }
+.prog .r-pct { font-size:17px; font-weight:700; white-space:nowrap; }
+.prog .r-pct small { font-size:12px; font-weight:400; }
+.prog .r-prev { font-size:12px; color:#1565c0; }
+.prog .sep { grid-column:1/-1; border-top:1px solid #f0f2f4; }
+.pacelab { position:absolute; transform:translateX(-50%); color:#C2621B; font-weight:600; white-space:nowrap; }
+.row2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr); gap:12px; margin-top:12px; }
+.tile { background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:12px 16px; border-left:6px solid #2F6EA5; }
+.tile .t { font-size:14px; font-weight:600; }
+.tile .n { font-size:28px; font-weight:700; line-height:1.3; }
+.tile .d { font-size:12.5px; color:#52606d; }
+.tile .who { color:#4A3680; font-weight:600; }
+.steps { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+.steps span { font-size:12px; background:#f1edf8; color:#4A3680; border-radius:6px; padding:2px 8px; }
+.nod { background:#FDF0DC; border:none; border-left:6px solid #C2621B; }
+.nod ul { list-style:none; font-size:13px; margin-top:4px; }
+.nod li { padding:2px 0; }
+.nod li span { color:#6b7785; font-size:12px; }
+
+/* ครั้งบริการรายเดือน */
+.chartbox { background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:10px 16px; height:270px; }
+
+/* ตาราง */
+.tablewrap { overflow-x:auto; background:#fff; border:1px solid #e3e8ee; border-radius:12px; }
+table.cmp { border-collapse:collapse; width:100%; font-size:13px; min-width:900px; }
+table.cmp th, table.cmp td { border-bottom:1px solid #eef1f4; padding:7px 9px; text-align:center; }
+table.cmp th { background:#2e6f4e; color:#fff; font-size:12px; font-weight:600; vertical-align:top; line-height:1.35; }
+table.cmp th .t { font-weight:400; color:#cfe6d8; font-size:11px; }
+table.cmp td.name { text-align:left; white-space:nowrap; }
+table.cmp td.owner { text-align:left; color:#52606d; font-size:12px; white-space:nowrap; }
+table.cmp tr.hosp td { background:#f3f0fa; font-weight:600; }
+table.cmp tr.total td { background:#eaf3ee; font-weight:700; }
+table.cmp td .pc { font-weight:700; }
+table.cmp td .ab { display:block; font-size:11px; color:#8a95a1; font-weight:400; }
+table.cmp td.na { color:#c4ccd4; }
+.cellbar{ height:5px; border-radius:3px; margin-top:3px; background:#eef1f4; overflow:hidden; }
+.cellbar i{ display:block; height:100%; }
+footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
+@media (max-width:860px){
+  .prog { grid-template-columns:minmax(0,1fr) auto; }
+  .prog .bar { grid-column:1/-1; }
+  .prog .ph.hide-sm { display:none; }
+  .prog .r-pct { grid-column:1/-1; text-align:right; margin-top:-4px; }
+  .row2 { grid-template-columns:1fr; }
+}
+@media (max-width:560px){ body{padding:12px} .prog .r-val{font-size:20px} h1{font-size:19px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>KPI 2570 อำเภอนิคมคำสร้อย — ทันตสาธารณสุข</h1>
+  <div class="sub">โรงพยาบาลนิคมคำสร้อยและเครือข่าย รพ.สต. 10 แห่ง · รวมตัวชี้วัดที่จังหวัดติดตาม (Service Plan) และตัวชี้วัด รพ.สต.</div>
+
+  <div class="toolbar">
+    <label>ปีงบประมาณ <select id="year"></select></label>
+    <button id="refresh" onclick="loadAll()">↻ อัพเดทข้อมูล</button>
+    <span id="status">กำลังโหลด…</span>
+  </div>
+  <div class="err" id="err"></div>
+
+  <h2>1. ตัวชี้วัดที่จังหวัดติดตาม — ภาพรวมอำเภอ ทุกสังกัด</h2>
+  <div class="hint">แท่งกราฟ = ผลงานคิดเป็นกี่ % ของเป้าทั้งปี · เส้นประสีส้ม = ควรได้ตามเวลาที่ผ่านไป · สีเขียว = ถึงหรือเกินเส้นประ / สีแดง = ยังไม่ถึง</div>
+  <div class="panel"><div class="prog" id="prog"></div></div>
+  <div class="row2" id="row2"></div>
+
+  <h2>2. ครั้งบริการทันตกรรมรายเดือน (ข้อ 4.1)</h2>
+  <div class="hint" id="visithint"></div>
+  <div class="chartbox"><canvas id="visitChart"></canvas></div>
+
+  <h2>3. ตัวชี้วัดที่จังหวัดติดตาม แยกรายหน่วยบริการ</h2>
+  <div class="hint">ตัวเลขใหญ่ = ร้อยละผลงาน · ตัวเลขเล็ก = ผลงาน / กลุ่มเป้าหมาย (คน) · สีเขียว = ถึงเป้า / สีแดง = ยังไม่ถึงเป้า</div>
+  <div class="tablewrap"><table class="cmp" id="unitTable"></table></div>
+
+  <h2>4. ตัวชี้วัด รพ.สต. 6 ตัว (รพ.สต. ถ่ายโอน)</h2>
+  <div class="hint">ร้อยละผลงานสะสมปีงบ เฉพาะเขตรับผิดชอบ · ผู้รับผิดชอบและ ทพ.พี่เลี้ยง ตามรายชื่อ กสพ. ครั้งที่ 1/2570</div>
+  <div class="tablewrap"><table class="cmp" id="pcuTable"></table></div>
+
+  <footer>แหล่งข้อมูล: ระบบ HDC กระทรวงสาธารณสุข จ.มุกดาหาร · อำเภอนิคมคำสร้อย (รหัส 4902) · ดึงสดทุกครั้งที่เปิด · ข้อ 4.1 เทียบเป้าอำเภอ 17,877 ครั้ง ที่จังหวัดจัดสรรตามประชากร · ข้อ 7 ใช้กลุ่มเสี่ยงจากการคัดกรองปีงบก่อนหน้าเป็นฐานประมาณการ ผลการดูแลบันทึกใน HIS และติดตามผ่าน DMS Care Tools ยังไม่มีรายงานใน HDC</footer>
+</div>
+
+<script>
+const API = "https://api-hdc.moph.go.th/v1/reports/province/data/";
+const DIST = "4902", HOSP = "11113";
+const VISIT_TARGET = 17877;
+const THAI_MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const FY_MONTHS = ["m10","m11","m12","m01","m02","m03","m04","m05","m06","m07","m08","m09"];
+const FY_LABEL = ["ต.ค.","พ.ย.","ธ.ค.","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย."];
+const n0 = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
+const fmt = n => Number(n).toLocaleString("th-TH");
+const f2 = v => v == null ? "–" : v.toFixed(2) + "%";
+const cleanName = s => (s||"").replace(/^\d+\s*:\s*/,'').replace(/โรงพยาบาลส่งเสริมสุขภาพตำบล/g,'รพ.สต.').replace(/\s+ตำบล.*$/,'').replace(/\s+/g,' ').trim();
+
+// ===== ส่วนที่ 1: ตัวชี้วัดที่จังหวัดติดตาม (ทุกสังกัด) — ผู้รับผิดชอบ = กลุ่มงานทันตกรรม รพ.นิคมคำสร้อย =====
+const SP = [
+  { key:"visit", no:"4.1", name:"จำนวนครั้งบริการสุขภาพช่องปาก", who:"Feem", kind:"visit", unit:"ครั้ง", reports:["1b7a1fcbcd6cc2abae4c26d17d2b7045"] },
+  { key:"dm",    no:"3",   name:"ผู้ป่วยเบาหวานได้ตรวจช่องปาก", who:"Ple", kind:"pct", target:50, unit:"คน", reports:["cf714db04a8775d593e6a873d3dd3ea5"] },
+  { key:"ex612", no:"2.1", name:"เด็ก 6–12 ปี ได้รับการตรวจช่องปาก", who:"Ple", kind:"pct", target:50, unit:"คน", reports:["43ce04569a6a81b4577daa7e5dc07b3c"] },
+  { key:"seal",  no:"2.3", name:"เด็ก 6–12 ปี เคลือบหลุมร่องฟัน", who:"Ple", kind:"pct", target:20, unit:"คน", reports:["8b6e9aa2219613b9b6443a7724b7fd04"] },
+  { key:"dent",  no:"6",   name:"ฟันเทียมถอดได้ทั้งปาก/เกือบทั้งปาก", kind:"dent", unit:"ราย", reports:["8faa4dcd6a3b538eeef06383ff1fe41c","0bbcba70dfcb5a9581214c43ddde7bee"] },
+  { key:"eld",   no:"7",   name:"ผู้สูงอายุเสี่ยงช่องปากได้รับการดูแล", who:"Ple", kind:"eld", unit:"คน", prevYear:true, reports:["3ed685f555bc1579c821ecc548fc0ee2"] }
+];
+const NODATA = [
+  { no:"1",   name:"เด็ก 0–5 ปี ฟันดีไม่ผุ", why:"HDC ยังไม่ประมวลผล", who:"Am" },
+  { no:"2.2", name:"เด็ก 6–12 ปี ฟันดีไม่ผุ", why:"HDC ยังไม่ประมวลผล", who:"Ple" },
+  { no:"4.2", name:"จองนัดทันตกรรมผ่านหมอพร้อม", why:"ไม่อยู่ใน HDC", who:"Lek" },
+  { no:"4.3", name:"รพ.ไม่มีคิว / นัดได้ใน 1 เดือน", why:"ไม่อยู่ใน HDC", who:"Tab" }
+];
+
+// ===== ส่วนที่ 4: ตัวชี้วัด รพ.สต. 6 ตัว (ร่าง KPI ทันตสาธารณสุข รพ.สต. ปี 2570) =====
+const PCU_IND = [
+  { id:"99ccd1e29a5cdb81256fb3fa587698ef", target:35, short:"ใช้บริการทันตกรรม", name:"อัตราการใช้บริการทันตกรรมรวมทุกสิทธิ เฉพาะเขตรับผิดชอบ" },
+  { id:"74ae1671d67390c0bc0bd734bb8fa219", target:50, short:"เด็ก 0–2 ปี ฟลูออไรด์", name:"เด็ก 0-2 ปี ได้รับการเคลือบ/ทาฟลูออไรด์เฉพาะที่" },
+  { id:"8ad1c0936b86f836295150428063820e", target:50, short:"เด็ก 3–5 ปี ฟลูออไรด์", name:"เด็ก 3-5 ปี ได้รับการเคลือบ/ทาฟลูออไรด์เฉพาะที่" },
+  { id:"1fb6b46f1d1fd42362f97072f4b3b653", target:40, short:"ผู้สูงอายุตรวจช่องปาก", name:"ผู้สูงอายุได้รับการตรวจช่องปาก" },
+  { id:"be5072b516aa3bc989be9780979314e6", target:50, short:"เด็ก 4–12 ปี ฟลูออไรด์", name:"เด็กอายุ 4-12 ปี ได้รับการเคลือบ/ทาฟลูออไรด์" },
+  { id:"8b6e9aa2219613b9b6443a7724b7fd04", target:20, short:"เด็ก 6–12 ปี Sealant", name:"เด็กอายุ 6-12 ปี ได้รับการเคลือบหลุมร่องฟันกรามแท้" }
+];
+// รพ.สต. ที่มีทันตบุคลากร — owner = ทันตบุคลากร, mentor = ทพ.พี่เลี้ยง (ที่มา กสพ. 26 พ.ย. 69) แก้ไข/เพิ่มได้ที่นี่
+const PCU_OWNER = {
+  "05763": { owner:"ศรีประไพ (ทภ)", mentor:"ทพ.ธนัฏฐา" },
+  "05764": { owner:"พยุงลักษณ์ (ทภ)", mentor:"ทพ.จิรวัฒน์" },
+  "05766": { owner:"วราภรณ์ (ทภ)", mentor:"ทพ.จักรกฤษ" }
+};
+
+let visitChart = null;
+function currentFY(){ const n=new Date(); let fy=n.getFullYear()+543; if(n.getMonth()+1>=10) fy+=1; return fy; }
+function buildYearOptions(){ const sel=document.getElementById('year'); const cur=currentFY();
+  for(let y=cur;y>=cur-3;y--){ const o=document.createElement('option'); o.value=y; o.textContent=y; sel.appendChild(o); } sel.value=cur; }
+// ร้อยละของปีงบที่ผ่านไปแล้ว (ปีงบเริ่ม 1 ต.ค.)
+function paceFor(fy){ const start=new Date(fy-543-1,9,1), end=new Date(fy-543,9,1), now=new Date();
+  if(now>=end) return 100; if(now<=start) return 0; return (now-start)/(end-start)*100; }
+function qs(year, org){ return "table_display=provider&year="+year+"&month=ALL&zone=10&province_code=49&district_code="+DIST
+  +"&subdistrict_code=ALL&department_code=ALL&organization_type="+org+"&ministry=ALL&hospital=ALL&service_plan=ALL"
+  +"&jurisdiction_code=ALL&freeze_month=ALL&mental_code=ALL&mental_group_code=ALL&custom=[]"; }
+async function fetchRows(id, year, org){
+  const r=await fetch(API+id+"?"+qs(year,org||"ALL"),{headers:{Accept:"application/json",domain:"mdh"}});
+  const j=await r.json(); if(!j.ok) throw new Error(j.message||"API error");
+  return (j.rows&&j.rows[0]&&j.rows[0].data)||[];
+}
+// รวมแถวรายหน่วย → { units:{code:{name,A,B,S,months}}, A, B }
+async function loadSP(ind, year){
+  const lists = await Promise.all(ind.reports.map(id=>fetchRows(id,year)));
+  const units = {};
+  lists.forEach(rows=>rows.forEach(x=>{
+    const u = units[x.a_code] = units[x.a_code] || { code:x.a_code, name:cleanName(x.a_name), A:0, B:0, S:0, months:FY_MONTHS.map(()=>0) };
+    if(ind.kind==="dent") u.A += n0(x.result)+n0(x.result1);
+    else if(ind.kind==="eld"){ u.A += n0(x.result8_2); u.S += n0(x.result8); }
+    else { u.A += n0(x.result); u.B += n0(x.target); }
+    if(ind.kind==="visit") FY_MONTHS.forEach((m,i)=>u.months[i]+=n0(x[m]));
+  }));
+  const L = Object.values(units);
+  const A = L.reduce((s,u)=>s+u.A,0), B = ind.kind==="visit" ? VISIT_TARGET : L.reduce((s,u)=>s+u.B,0);
+  const p = ind.kind==="pct" ? (B?A/B*100:null) : ind.kind==="visit" ? A/B*100 : null;
+  const empty = !L.length || (ind.kind==="pct" ? !B : false);
+  return { units, A, B, S:L.reduce((s,u)=>s+u.S,0), p, empty };
+}
+
+async function loadAll(){
+  const btn=document.getElementById('refresh'), stat=document.getElementById('status'), err=document.getElementById('err');
+  btn.disabled=true; err.style.display='none'; stat.textContent='กำลังดึงข้อมูลสด…';
+  const year=+document.getElementById('year').value;
+  const ok=r=>r.status==="fulfilled"?r.value:null;
+  const [cur, prev, pcu] = await Promise.all([
+    Promise.allSettled(SP.map(i=>loadSP(i, i.prevYear?year-1:year))),
+    Promise.allSettled(SP.map(i=>i.kind==="pct"||i.kind==="visit"||i.kind==="dent" ? loadSP(i,year-1) : Promise.resolve(null))),
+    Promise.allSettled(PCU_IND.map(i=>fetchRows(i.id, year, "2")))
+  ]);
+  const data = SP.map((ind,i)=>({ ind, d:ok(cur[i]), q:ok(prev[i]) }));
+  renderProg(data, year); renderRow2(data, year); renderVisit(data, year); renderUnits(data);
+  renderPcu(pcu.map(ok));
+  const failed = data.filter(x=>!x.d).map(x=>"ข้อ "+x.ind.no).concat(pcu.some(r=>r.status!=="fulfilled")?["ตัวชี้วัด รพ.สต."]:[]);
+  if(failed.length){ err.style.display='block'; err.textContent='ดึงข้อมูลไม่สำเร็จ: '+failed.join(', ')+' — กด "อัพเดทข้อมูล" อีกครั้ง'; }
+  const n=new Date();
+  stat.textContent='อัพเดทล่าสุด: '+n.getDate()+' '+THAI_MONTHS[n.getMonth()]+' '+(n.getFullYear()+543)+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  btn.disabled=false;
+}
+
+function renderProg(data, year){
+  const pace = paceFor(year), el = document.getElementById('prog');
+  const rows = data.filter(x=>x.ind.kind==="pct"||x.ind.kind==="visit");
+  let h = `<div class="ph">ตัวชี้วัด</div><div class="ph hide-sm" style="text-align:right">ผลงาน</div>
+    <div class="ph hide-sm">${pace<100?`<span class="pacelab" style="left:${pace}%">ควรได้ ${pace.toFixed(0)}%</span>`:''}<span style="position:absolute;right:0">100% ของเป้า</span></div><div class="ph hide-sm"></div>`;
+  rows.forEach(({ind,d,q},k)=>{
+    if(k) h += `<div class="sep"></div>`;
+    const det = ind.kind==="visit" ? `เป้าทั้งปี ${fmt(VISIT_TARGET)} ครั้ง` : (d&&!d.empty?`${fmt(d.A)} จาก ${fmt(d.B)} คน · `:'')+`เป้า ${ind.target}%`;
+    h += `<div class="r-name"><b>ข้อ ${ind.no} ${ind.name}</b><span>${det} · <span class="who">${ind.who}</span></span></div>`;
+    if(!d || d.empty){ h += `<div class="r-val nodata">–</div><div class="bar"></div><div class="r-pct nodata">${d?'ยังไม่มีข้อมูล':'ดึงไม่สำเร็จ'}</div>`; return; }
+    const ofT = ind.kind==="visit" ? d.p : d.p/ind.target*100;
+    const good = ofT >= pace, col = good ? '#1E7F7A' : '#B4432E';
+    const val = ind.kind==="visit" ? `${fmt(d.A)}<small> ครั้ง</small>` : f2(d.p);
+    const pv = q && !q.empty ? `<div class="r-prev">ปี ${year-1}: ${ind.kind==="visit"?fmt(q.A)+' ครั้ง':f2(q.p)}</div>` : '';
+    h += `<div class="r-val" style="color:${col}">${val}</div>
+      <div class="bar"><i style="width:${Math.max(1.5,Math.min(100,ofT))}%;background:${col}"></i>${pace<100?`<div class="pace" style="left:${pace}%"></div>`:''}</div>
+      <div><div class="r-pct" style="color:${col}">${ofT.toFixed(0)}%<small> ของเป้า</small></div>${pv}</div>`;
+  });
+  el.innerHTML = h;
+}
+
+function renderRow2(data, year){
+  const g = k => data.find(x=>x.ind.key===k);
+  const e = g('eld'), dn = g('dent');
+  let h = '';
+  // ข้อ 7
+  if(e.d && !e.d.empty){
+    const B=e.d.A, r=v=>fmt(Math.round(B*v));
+    h += `<div class="tile" style="border-left-color:#4A3680"><div class="t">ข้อ 7 ผู้สูงอายุเสี่ยงช่องปาก · <span class="who">${e.ind.who}</span></div>
+      <div class="n" style="color:#4A3680">${fmt(B)} คน</div>
+      <div class="d">กลุ่มเสี่ยงจากคัดกรอง 9 ด้าน ปี ${year-1} (คัดกรอง ${fmt(e.d.S)} คน) · ต้องดูแล 70% = <b>${r(.7)} คน</b></div>
+      <div class="steps"><span>มี.ค. 20% · ${r(.2)}</span><span>มิ.ย. 40% · ${r(.4)}</span><span>ก.ย. 70% · ${r(.7)}</span></div>
+      <div class="d" style="margin-top:4px">ผลการดูแล: ยังไม่มีรายงานใน HDC</div></div>`;
+  } else h += `<div class="tile"><div class="t">ข้อ 7 ผู้สูงอายุเสี่ยงช่องปาก</div><div class="n nodata">–</div></div>`;
+  // ข้อ 6
+  if(dn.d){
+    h += `<div class="tile" style="border-left-color:#2F6EA5"><div class="t">ข้อ 6 ฟันเทียมถอดได้ทั้งปาก/เกือบทั้งปาก</div>
+      <div class="n" style="color:#2F6EA5">${fmt(dn.d.A)} ราย</div>
+      <div class="d">ก่อนวัยสูงอายุและผู้สูงอายุ · ยังไม่มีเป้าหมาย${dn.q?` · ปี ${year-1} ทั้งปี ${fmt(dn.q.A)} ราย`:''}</div></div>`;
+  } else h += `<div class="tile"><div class="t">ข้อ 6 ฟันเทียม</div><div class="n nodata">–</div></div>`;
+  // ยังไม่มีข้อมูล
+  h += `<div class="tile nod"><div class="t" style="color:#C2621B">ยังไม่มีข้อมูล ${NODATA.length} ข้อ</div><ul>`
+    + NODATA.map(x=>`<li>• ข้อ ${x.no} ${x.name} <span>· ${x.why} ·</span> <span class="who">${x.who}</span></li>`).join('') + `</ul></div>`;
+  document.getElementById('row2').innerHTML = h;
+}
+
+function renderVisit(data, year){
+  const v = data.find(x=>x.ind.key==="visit");
+  if(visitChart) visitChart.destroy();
+  if(!v.d){ document.getElementById('visithint').textContent='ดึงข้อมูลไม่สำเร็จ'; return; }
+  const U = Object.values(v.d.units);
+  const hosp = FY_MONTHS.map((m,i)=>U.filter(u=>u.code===HOSP).reduce((s,u)=>s+u.months[i],0));
+  const pcu = FY_MONTHS.map((m,i)=>U.filter(u=>u.code!==HOSP).reduce((s,u)=>s+u.months[i],0));
+  const last = Math.max(...FY_MONTHS.map((m,i)=>hosp[i]+pcu[i]>0?i:-1));
+  const n = Math.max(last+1, 1), avg = VISIT_TARGET/12;
+  const hA = hosp.reduce((a,b)=>a+b,0), pA = pcu.reduce((a,b)=>a+b,0);
+  document.getElementById('visithint').innerHTML = `รวม ${fmt(hA+pA)} ครั้ง (รพ.นิคมคำสร้อย ${fmt(hA)} · รพ.สต. ${fmt(pA)}) · เส้นประ = เฉลี่ยที่ควรได้เดือนละ ${fmt(Math.round(avg))} ครั้ง · เดือนล่าสุดอาจยังบันทึกไม่ครบ`;
+  Chart.defaults.font.family = '"Prompt", sans-serif';
+  const lab = { id:'lab', afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textAlign='center'; x.font='600 12px Prompt,sans-serif'; x.fillStyle='#1f2933';
+    const m0=c.getDatasetMeta(0), m1=c.getDatasetMeta(1);
+    m1.data.forEach((b,k)=>{ const t=(c.data.datasets[0].data[k]||0)+(c.data.datasets[1].data[k]||0); if(t>0) x.fillText(fmt(t), b.x, Math.min(b.y,m0.data[k].y)-5); }); x.restore(); } };
+  visitChart = new Chart(document.getElementById('visitChart'), { type:'bar',
+    data:{ labels:FY_LABEL.slice(0,Math.max(n,6)), datasets:[
+      { label:'รพ.นิคมคำสร้อย', data:hosp.slice(0,Math.max(n,6)), backgroundColor:'#4A3680', stack:'s', borderRadius:4 },
+      { label:'รพ.สต. 10 แห่ง', data:pcu.slice(0,Math.max(n,6)), backgroundColor:'#9C8BC9', stack:'s', borderRadius:4 },
+      { type:'line', label:'ควรได้เฉลี่ยต่อเดือน', data:FY_LABEL.slice(0,Math.max(n,6)).map(()=>Math.round(avg)), borderColor:'#C2621B', borderDash:[6,4], borderWidth:2, pointRadius:0 } ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'} },
+      scales:{ x:{stacked:true}, y:{stacked:true, beginAtZero:true, suggestedMax:avg*1.3, title:{display:true,text:'ครั้ง'}} } }, plugins:[lab] });
+}
+
+function pcCell(A, B, target){
+  if(!B) return '<td class="na">–</td>';
+  const p=A/B*100, ok=p>=target, w=Math.min(100,p/Math.max(target,p,1)*100);
+  return `<td><span class="pc" style="color:${ok?'#0f7a3d':'#c0392b'}">${p.toFixed(2)}%</span><span class="ab">${fmt(A)}/${fmt(B)}</span>
+    <div class="cellbar"><i style="width:${w}%;background:${ok?'#7cc69b':'#eda49c'}"></i></div></td>`;
+}
+function renderUnits(data){
+  const g=k=>data.find(x=>x.ind.key===k);
+  const cols=[g('ex612'),g('seal'),g('dm')], vis=g('visit'), den=g('dent'), eld=g('eld');
+  const codes = new Set(); data.forEach(x=>x.d&&Object.keys(x.d.units).forEach(c=>codes.add(c)));
+  const name = c => { for(const x of data){ if(x.d&&x.d.units[c]) return x.d.units[c].name; } return c; };
+  const order = [...codes].sort((a,b)=>a===HOSP?-1:b===HOSP?1:a.localeCompare(b));
+  let h = `<tr><th style="text-align:left">หน่วยบริการ</th>`
+    + cols.map(x=>`<th>ข้อ ${x.ind.no}<br><span class="t">${x.ind.name}<br>เป้า ${x.ind.target}%</span></th>`).join('')
+    + `<th>ข้อ 4.1<br><span class="t">ครั้งบริการ</span></th><th>ข้อ 6<br><span class="t">ฟันเทียม (ราย)</span></th><th>ข้อ 7<br><span class="t">กลุ่มเสี่ยง / ต้องดูแล 70%</span></th></tr>`;
+  const u = (x,c) => x.d && x.d.units[c];
+  order.forEach(c=>{
+    h += `<tr class="${c===HOSP?'hosp':''}"><td class="name">${name(c)} <span style="color:#8a95a1;font-size:11px">(${c})</span></td>`
+      + cols.map(x=>{ const v=u(x,c); return v?pcCell(v.A,v.B,x.ind.target):'<td class="na">–</td>'; }).join('')
+      + `<td>${u(vis,c)?fmt(u(vis,c).A):'–'}</td><td>${u(den,c)?fmt(u(den,c).A):'–'}</td>`
+      + `<td>${u(eld,c)?fmt(u(eld,c).A)+' / <b>'+fmt(Math.round(u(eld,c).A*.7))+'</b>':'–'}</td></tr>`;
+  });
+  h += `<tr class="total"><td class="name">รวมอำเภอนิคมคำสร้อย</td>`
+    + cols.map(x=>x.d&&!x.d.empty?pcCell(x.d.A,x.d.B,x.ind.target):'<td class="na">–</td>').join('')
+    + `<td>${vis.d?fmt(vis.d.A):'–'}<span class="ab">เป้า ${fmt(VISIT_TARGET)}</span></td><td>${den.d?fmt(den.d.A):'–'}</td>`
+    + `<td>${eld.d?fmt(eld.d.A)+' / '+fmt(Math.round(eld.d.A*.7)):'–'}</td></tr>`;
+  document.getElementById('unitTable').innerHTML = h;
+}
+
+function renderPcu(lists){
+  const fac = {}, tot = PCU_IND.map(()=>({A:0,B:0}));
+  lists.forEach((rows,i)=>(rows||[]).forEach(x=>{
+    const f = fac[x.a_code] = fac[x.a_code] || { code:x.a_code, name:cleanName(x.a_name), v:{} };
+    const B=n0(x.target), A=n0(x.result); if(B>0){ f.v[i]={A,B}; tot[i].A+=A; tot[i].B+=B; }
+  }));
+  const N = PCU_IND.length;
+  let h = `<tr><th style="text-align:left">รพ.สต.</th><th style="text-align:left">ผู้รับผิดชอบ</th><th style="text-align:left">ทพ.พี่เลี้ยง</th>`
+    + PCU_IND.map((d,i)=>`<th title="${d.name}">${i+1}. ${d.short}<br><span class="t">เป้า ${d.target}%</span></th>`).join('') + `<th>ผ่าน</th></tr>`;
+  let tp=0, has=0; const totCells = PCU_IND.map((d,i)=>{ const t=tot[i]; if(!t.B) return '<td class="na">–</td>'; has++; if(t.A/t.B*100>=d.target) tp++; return pcCell(t.A,t.B,d.target); }).join('');
+  const rows = Object.values(fac).map(f=>{ let p=0; PCU_IND.forEach((d,i)=>{ const v=f.v[i]; if(v&&v.A/v.B*100>=d.target) p++; }); return {f,p}; })
+    .sort((a,b)=>(PCU_OWNER[b.f.code]?1:0)-(PCU_OWNER[a.f.code]?1:0) || b.p-a.p);
+  rows.forEach(({f,p})=>{ const o=PCU_OWNER[f.code]||{};
+    h += `<tr><td class="name">${f.name} <span style="color:#8a95a1;font-size:11px">(${f.code})</span></td><td class="owner">${o.owner||'—'}</td><td class="owner">${o.mentor||'—'}</td>`
+      + PCU_IND.map((d,i)=>{ const v=f.v[i]; return v?pcCell(v.A,v.B,d.target):'<td class="na">–</td>'; }).join('') + `<td><b>${p}/${N}</b></td></tr>`; });
+  h += `<tr class="total"><td class="name" colspan="3">รวม รพ.สต. อำเภอนิคมคำสร้อย (${rows.length} แห่ง)</td>${totCells}<td>${tp}/${has||N}</td></tr>`;
+  document.getElementById('pcuTable').innerHTML = h;
+}
+
+buildYearOptions();
+document.getElementById('year').addEventListener('change', loadAll);
+loadAll();
+</script>
+</body>
+</html>
