@@ -47,6 +47,12 @@
   .badge{margin-left:auto;font-size:13px;font-weight:700;padding:7px 14px;border-radius:24px}
   .pass{background:#e4f6ea;color:var(--green-d)}.fail{background:#fce4e4;color:var(--red)}
   .chartBox{margin-top:18px;height:200px}
+  .kpi-grid .card{display:flex;flex-direction:column;min-width:0}
+  .kpi-grid .body{flex:1;display:flex;flex-direction:column}
+  .kpi-grid .gaugeBox{height:170px;margin-top:auto;padding-top:14px}
+  @media(max-width:600px){.reloadBtn{position:static;margin-bottom:12px}}
+  .distTitle{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:14.5px;font-weight:700}
+  .distBox{height:300px;margin-top:6px;position:relative}
 
   section.detail{margin-top:30px}
   section.detail h3{font-size:17px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
@@ -93,7 +99,9 @@
           <div class="badge" id="k1badge">—</div>
         </div>
         <div class="target" style="margin-top:10px" id="k1sub">—</div>
-        <div class="chartBox"><canvas id="chart1"></canvas></div>
+        <div class="chartBox gaugeBox"><canvas id="chart1"></canvas></div>
+        <div class="distTitle">ร้อยละรายอำเภอ</div>
+        <div class="distBox"><canvas id="chart1b"></canvas></div>
       </div>
     </div>
     <div class="card">
@@ -109,7 +117,9 @@
         </div>
         <div class="target" style="margin-top:10px" id="k3sub">—</div>
         <div class="baseline" id="k3base"></div>
-        <div class="chartBox"><canvas id="chart3"></canvas></div>
+        <div class="chartBox gaugeBox"><canvas id="chart3"></canvas></div>
+        <div class="distTitle">ร้อยละรายอำเภอ <span class="t3year" style="font-weight:500;color:var(--muted)"></span></div>
+        <div class="distBox"><canvas id="chart3b"></canvas></div>
       </div>
     </div>
     <div class="card">
@@ -124,20 +134,21 @@
           <div class="badge" id="k2badge">—</div>
         </div>
         <div class="target" style="margin-top:10px" id="k2sub">—</div>
-        <div class="chartBox"><canvas id="chart2"></canvas></div>
+        <div class="chartBox gaugeBox"><canvas id="chart2"></canvas></div>
+        <div class="distTitle">ร้อยละรายอำเภอ</div>
+        <div class="distBox"><canvas id="chart2b"></canvas></div>
       </div>
     </div>
   </div>
 
   <section class="detail">
     <h3>📋 ตัวชี้วัดที่ 1 บริการแผนไทยระดับปฐมภูมิ — รายอำเภอ (เป้า <span class="k1t">50</span>%)</h3>
+    <div class="twoCol">
     <div class="card tableCard">
       <table id="t1"><thead><tr>
         <th>อำเภอ</th><th>ผู้ป่วยนอก (ครั้ง)</th><th>แผนไทย (ครั้ง)</th><th>ร้อยละ</th><th>เทียบเป้า</th>
       </tr></thead><tbody></tbody></table>
     </div>
-    <div class="twoCol">
-      <div class="card"><div class="body"><div class="chartBox" style="height:260px"><canvas id="chart1b"></canvas></div></div></div>
       <div class="card"><div class="body">
         <h3 style="font-size:15px;margin-bottom:8px">แนวโน้มรายไตรมาส (ภาพรวมจังหวัด)</h3>
         <div class="chartBox" style="height:230px"><canvas id="chartQ"></canvas></div>
@@ -146,26 +157,24 @@
   </section>
 
   <section class="detail">
-    <h3>💊 ตัวชี้วัดที่ 2 ยาสมุนไพรในโรคทั่วไป — รายอำเภอ (เป้า <span class="k3t">25</span>%) <span id="t3year" style="font-size:13px;font-weight:500;color:var(--muted)"></span></h3>
-    <div class="twoCol">
+    <h3>💊 ตัวชี้วัดที่ 2 ยาสมุนไพรในโรคทั่วไป — รายอำเภอ (เป้า <span class="k3t">25</span>%) <span class="t3year" style="font-size:13px;font-weight:500;color:var(--muted)"></span></h3>
+    <div>
       <div class="card tableCard">
         <table id="t3"><thead><tr>
           <th>อำเภอ</th><th>วินิจฉัย (ครั้ง)</th><th>ได้รับยาสมุนไพร (ครั้ง)</th><th>ร้อยละ</th><th>เทียบเป้า</th>
         </tr></thead><tbody></tbody></table>
       </div>
-      <div class="card"><div class="body"><div class="chartBox" style="height:300px"><canvas id="chart3b"></canvas></div></div></div>
     </div>
   </section>
 
   <section class="detail">
     <h3>🧠 ตัวชี้วัดที่ 3 IMC Stroke — รายอำเภอ (เป้า <span class="k2t">20</span>%)</h3>
-    <div class="twoCol">
+    <div>
       <div class="card tableCard">
         <table id="t2"><thead><tr>
           <th>อำเภอ</th><th>ผู้ป่วย (B)</th><th>ดูแลแผนไทย (A)</th><th>ร้อยละ</th><th>เทียบเป้า</th>
         </tr></thead><tbody></tbody></table>
       </div>
-      <div class="card"><div class="body"><div class="chartBox" style="height:300px"><canvas id="chart2b"></canvas></div></div></div>
     </div>
   </section>
 
@@ -264,18 +273,22 @@ function gauge(id,value,target,max,sub){
     options:{circumference:180,rotation:-90,cutout:"72%",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}}},
     plugins:[centerText(value.toFixed(2)+"%",sub)]});
 }
-function barChart(id,labels,data,target,max,horizontal,title){
+function barChart(id,rows,target,max,label){
   if(charts[id])charts[id].destroy();
-  const tl={id:"tl",afterDraw(ch){const ax=horizontal?ch.scales.x:ch.scales.y;const p=ax.getPixelForValue(target);
-    const a=ch.chartArea,ctx=ch.ctx;ctx.save();ctx.strokeStyle="#d64545";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();
-    if(horizontal){ctx.moveTo(p,a.top);ctx.lineTo(p,a.bottom);}else{ctx.moveTo(a.left,p);ctx.lineTo(a.right,p);}
-    ctx.stroke();ctx.fillStyle="#d64545";ctx.font="11px Prompt,sans-serif";
-    if(horizontal)ctx.fillText("เป้า "+target+"%",p+3,a.top+10);else ctx.fillText("เป้า "+target+"%",a.left+4,p-4);ctx.restore();}};
+  const f=(px,w)=>w+" "+px+"px Prompt,sans-serif";
+  const extra={id:"extra",afterDatasetsDraw(ch){const a=ch.chartArea,ctx=ch.ctx,p=ch.scales.x.getPixelForValue(target);
+    ctx.save();ctx.strokeStyle="#1F2E26";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(p,a.top);ctx.lineTo(p,a.bottom);ctx.stroke();
+    ctx.fillStyle="#1F2E26";ctx.font=f(12,600);ctx.textAlign="center";ctx.fillText("เป้า "+target+"%",p,a.top-6);
+    ctx.textAlign="left";ctx.textBaseline="middle";ctx.font=f(13,600);
+    ch.getDatasetMeta(0).data.forEach((b,i)=>{const t=label(rows[i]),w=ctx.measureText(t).width,x=b.x+6;
+      ctx.fillStyle="rgba(255,255,255,.88)";ctx.fillRect(x-2,b.y-9,w+4,18);ctx.fillStyle="#1F2E26";ctx.fillText(t,x,b.y);});
+    ctx.restore();}};
   charts[id]=new Chart(document.getElementById(id),{type:"bar",
-    data:{labels,datasets:[{label:"ร้อยละ",data,backgroundColor:data.map(v=>colorFor(v,target))}]},
-    options:{indexAxis:horizontal?"y":"x",responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},title:{display:!!title,text:title}},
-      scales:horizontal?{x:{beginAtZero:true,suggestedMax:max}}:{y:{beginAtZero:true,max:max}}},plugins:[tl]});
+    data:{labels:rows.map(r=>r.a),datasets:[{label:"ร้อยละ",data:rows.map(r=>r.pct),backgroundColor:rows.map(r=>colorFor(r.pct,target)),borderRadius:4,barPercentage:.72,categoryPercentage:.9}]},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,layout:{padding:{top:20}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>label(rows[c.dataIndex])}}},
+      scales:{x:{beginAtZero:true,max:max,grid:{color:"#eef2ef"},ticks:{display:false}},
+        y:{grid:{display:false},ticks:{color:"#1F2E26",autoSkip:false,font:{family:"Prompt",size:13}}}}},plugins:[extra]});
 }
 function lineChart(id,labels,data){
   if(charts[id])charts[id].destroy();
@@ -307,22 +320,23 @@ function render(r1,r2,r3,datecom,qProv){
 
   const k3=document.getElementById("k3pct");k3.innerHTML=t3.pct.toFixed(2)+'<small>%</small>';k3.style.color=colorFor(t3.pct,T3);
   const b3=document.getElementById("k3badge");
-  if(r3.year!==CONFIG.year){b3.className="badge";b3.style.background="#fff4d9";b3.style.color="#8a6400";b3.textContent="ข้อมูลฐานปี "+r3.year;}
+  if(r3.year!==CONFIG.year){b3.className="badge";b3.style.background="#fff4d9";b3.style.color="#8a6400";b3.textContent="ผลปี "+r3.year;}
   else{b3.style.background="";b3.style.color="";setBadge(b3,t3.pct>=T3);}
   document.getElementById("k3sub").textContent=`วินิจฉัยโรคทั่วไป ${fmt(t3.b)} ครั้ง • ได้รับยาสมุนไพร ${fmt(t3.n)} ครั้ง`;
   const base=document.getElementById("k3base"), isBase=r3.year!==CONFIG.year;
   base.style.display=isBase?"block":"none";
   base.textContent=isBase?`⚠ HDC ยังไม่มีข้อมูลปีงบ ${CONFIG.year} • แสดงผลปีงบ ${r3.year} เป็นข้อมูลฐาน`:"";
-  document.getElementById("t3year").textContent=`(ปีงบ ${r3.year}${isBase?" • ข้อมูลฐาน":""})`;
+  document.querySelectorAll(".t3year").forEach(e=>e.textContent=`(ปีงบ ${r3.year}${isBase?" • ข้อมูลฐาน":""})`);
   gauge("chart3",t3.pct,T3,100,(isBase?"ปี "+r3.year+" • ":"")+"เป้า ≥"+T3+"%");
 
   fillTable("#t1",R1,t1,T1,r=>`<td>${fmt(r.opd)}</td><td>${fmt(r.tm)}</td>`);
   fillTable("#t2",R2,t2,T2,r=>`<td>${fmt(r.b)}</td><td>${fmt(r.n)}</td>`);
   fillTable("#t3",R3,t3,T3,r=>`<td>${fmt(r.b)}</td><td>${fmt(r.n)}</td>`);
 
-  barChart("chart1b",R1.map(r=>r.a),R1.map(r=>r.pct),T1,maxOf(R1,10,60),false,"ร้อยละรายอำเภอ");
-  barChart("chart2b",R2.map(r=>r.a),R2.map(r=>r.pct),T2,maxOf(R2,5,25),true,"ร้อยละรายอำเภอ");
-  barChart("chart3b",R3.map(r=>r.a),R3.map(r=>r.pct),T3,maxOf(R3,10,50),true,"ร้อยละรายอำเภอ"+(isBase?" (ปี "+r3.year+")":""));
+  const p1=r=>r.pct.toFixed(1)+"%";
+  barChart("chart1b",R1,T1,maxOf(R1,10,60)+10,p1);
+  barChart("chart3b",R3,T3,maxOf(R3,10,50)+10,p1);
+  barChart("chart2b",R2,T2,Math.ceil(Math.max(30,...R2.map(r=>r.pct))*1.7/10)*10,r=>p1(r)+" ("+fmt(r.n)+"/"+fmt(r.b)+")");
   lineChart("chartQ",["ไตรมาส 1","ไตรมาส 2","ไตรมาส 3","ไตรมาส 4"],qProv);
 }
 
@@ -341,7 +355,7 @@ async function loadAll(){
     setStatus("snap","⚠ ดึงข้อมูลสดไม่สำเร็จ ("+e.message+") — แสดงข้อมูลสำรองรอบ 2 ธ.ค. 2569");
   }
 }
-loadAll();
+(document.fonts?document.fonts.load("600 13px Prompt","เป้า 1").catch(()=>{}):Promise.resolve()).then(loadAll);
 </script>
 </body>
 </html>
