@@ -84,6 +84,9 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
 .tile .prev{font-size:12px;color:#1565c0}.tile .tgt{font-size:12px;color:#52606d}
 table.cmp thead th{vertical-align:top;line-height:1.35;min-width:108px}
 @media (max-width:760px){ .ov{grid-template-columns:1fr} .tiles{grid-template-columns:1fr 1fr} }
+.vc{color:#52606d;font-size:11.5px}
+.drow.vh{grid-template-columns:auto minmax(0,1fr) auto;color:#6b7785;font-size:11px}
+@media (max-width:560px){ .cards{grid-auto-flow:dense} .card.visit,.card.eld{grid-column:1/-1} }
 </style>
 </head>
 <body>
@@ -103,7 +106,7 @@ table.cmp thead th{vertical-align:top;line-height:1.35;min-width:108px}
   <div class="dhead" style="margin-top:5px">ข้อ 4.1 คิดเป็นร้อยละของเป้า 152,850 ครั้ง · ข้อ 6 และ 7 เป็นจำนวน ไม่มีร้อยละผลงานให้เทียบ จึงแสดงเป็นตัวเลขแยก</div>
 
   <h2 style="margin:14px 0 0">ผลงานรายอำเภอ (เรียงตามผลงาน)</h2>
-  <div class="dhead" style="margin-bottom:6px">เส้นทึบ = เป้าหมาย · สีเขียว = ผ่าน / สีแดง = ต่ำกว่าเป้า / สีเทาเขียว = ติดตามจำนวน · แตะที่กราฟเพื่อดูจำนวน</div>
+  <div class="dhead" style="margin-bottom:6px">ตัวเลขขวามือ = ผลงานของอำเภอนั้น · ขีดดำ = เป้าหมาย · สีเขียว = ถึงเป้า / สีแดง = ยังไม่ถึงเป้า · แตะที่กราฟเพื่อดูจำนวน</div>
   <div class="cards" id="cards"></div>
 
   <h2>ตารางสรุปรายอำเภอ</h2>
@@ -206,22 +209,23 @@ function renderCards(data,year){
       el.innerHTML=nm+`<div class="nums"><div class="val nodata">–</div>${ind.kind==="count"?'':`<div class="tgt">${T}</div>`}${prev}</div><div class="dhead">${d?'HDC ยังไม่มีข้อมูลปีงบ '+year:'ดึงข้อมูลไม่สำเร็จ'}</div>`; return; }
     if(ind.kind==="count"){
       const mx=Math.max(...d.rows.map(r=>r.A),1)*1.04, eld=ind.key==="eld";
-      el.className='card ct';
+      el.className='card ct '+ind.key;
       el.innerHTML=nm+`<div class="nums"><div class="val ctval">${fmt(d.A)} ${ind.unit}</div>${prev}`
         +(eld?`<div class="tgt">ต้องดูแล 70% = ${fmt(Math.round(d.A*.7))} คน</div><div class="prev">ฐานปี ${year-1}</div>`:'')+`</div>`
         +[...d.rows].sort((a,b)=>b.A-a.A).map(r=>`<div class="drow"><div class="dn">${r.name}</div><div class="dbar"><div class="df" style="width:${r.A/mx*100}%;background:#a5c6b4"></div></div>
           <div class="dv">${eld?`<span class="cnt">ต้องดูแล ${fmt(Math.round(r.A*.7))} ·</span> `:''}<span class="pct ctval">${fmt(r.A)}</span></div></div>`).join('');
       return; }
-    const ok=d.p>=ind.target, diff=(d.p-ind.target).toFixed(2), dmax=Math.max(ind.target,...d.rows.map(r=>r.p||0),1)*1.04;
+    const ok=d.p>=ind.target, vis=ind.kind==="visit", dmax=Math.max(ind.target,...d.rows.map(r=>r.p||0),1)*1.04;
     const big=ind.kind==="visit"?fmt(d.A)+' ครั้ง':f2(d.p);
-    el.className='card '+(ok?'ok':'no')+wide;
+    el.className='card '+(ok?'ok':'no')+wide+(vis?' visit':'');
     el.innerHTML=nm+`<div class="nums"><div class="val ${ok?'pass':'fail'}">${big}</div><div class="tgt">${T}</div>${prev}
-      <div class="diff ${ok?'pass':'fail'}">${ind.kind==="visit"?d.p.toFixed(1)+'% ของเป้า':(ok?'ผ่านเป้า ':'ต่ำกว่าเป้า ')+(diff>0?'+':'')+diff}</div>
-      ${ind.single?'':`<div class="cnt">รวม ${fmt(d.A)}/${fmt(d.B)} ${ind.unit}</div>`}</div>`
+      ${ind.kind==="visit"?`<div class="tgt" style="width:100%">ทั้งจังหวัดทำได้ <b>${d.p.toFixed(1)}%</b> ของเป้าทั้งปี</div>`:''}
+      ${ind.single||vis?'':`<div class="cnt">รวม ${fmt(d.A)}/${fmt(d.B)} ${ind.unit}</div>`}</div>`
+      +(vis?`<div class="drow vh"><div>อำเภอ</div><div></div><div class="dv">ทำได้ / เป้าอำเภอ (ครั้ง) = ร้อยละ</div></div>`:'')
       +[...d.rows].sort((a,b)=>(b.p||0)-(a.p||0)).map(r=>{ const k=r.p!=null&&r.p>=ind.target;
         return `<div class="drow" title="${r.name}: ${fmt(r.A)}/${fmt(r.B)} ${ind.unit}"><div class="dn">${r.name}</div>
           <div class="dbar"><div class="df" style="width:${(r.p||0)/dmax*100}%;background:${k?'#7cc69b':'#eda49c'}"></div><div class="dt" style="left:${ind.target/dmax*100}%"></div></div>
-          <div class="dv"><span class="cnt">${fmt(r.A)}/${fmt(r.B)}</span> <span class="pct" style="color:${k?'#0f7a3d':'#c0392b'}">${f2(r.p)}</span></div></div>`; }).join('');
+          <div class="dv"><span class="${vis?'vc':'cnt'}">${fmt(r.A)}${vis?' / ':'/'}${fmt(r.B)}${vis?' =':''}</span> <span class="pct" style="color:${k?'#0f7a3d':'#c0392b'}">${f2(r.p)}</span></div></div>`; }).join('');
   });
 }
 function renderTable(data){
