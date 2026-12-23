@@ -3,58 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPI 2570 ทันตสาธารณสุข ทุกสังกัด รายอำเภอ</title>
+<title>KPI 2570 ทุกสังกัด — ตัวชี้วัดทันตสาธารณสุข รายอำเภอ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
 <style>
-:root { color-scheme: light; --ink:#12343b; --teal:#1d7268; --line:#dfe7e4; --bg:#f4f6f3; --ok:#0f7a3d; --no:#c0392b; --mute:#5c6b68; }
+:root { color-scheme: light; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family:"Prompt","Sarabun","Noto Sans Thai",Tahoma,sans-serif; background:var(--bg); color:#1f2933; line-height:1.5; padding:20px 16px 32px; }
-.wrap { max-width:1180px; margin:0 auto; }
-h1 { font-size:22px; color:var(--ink); font-weight:700; line-height:1.3; }
-.sub { font-size:13.5px; color:var(--mute); margin-top:2px; }
-h2 { font-size:17px; color:var(--ink); margin:28px 0 10px; font-weight:600; }
-.toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0 6px; }
-.toolbar label { font-size:13px; color:var(--mute); }
-.toolbar select, .toolbar button { font:inherit; font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid #c4ccd4; background:#fff; cursor:pointer; }
-.toolbar button { background:var(--teal); color:#fff; border-color:var(--teal); font-weight:600; }
+body { font-family:"Prompt",-apple-system,"Segoe UI","Sarabun","Noto Sans Thai",Tahoma,sans-serif;
+  background:#f4f6f8; color:#1f2933; line-height:1.5; padding:20px; }
+.wrap { max-width:1160px; margin:0 auto; }
+h1 { font-size:22px; color:#0f5132; }
+.sub { font-size:13px; color:#52606d; margin-top:2px; }
+h2 { font-size:16px; color:#0f5132; margin:24px 0 10px; }
+.toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:14px 0 4px; }
+.toolbar label { font-size:13px; color:#52606d; }
+.toolbar select, .toolbar button { font:inherit; font-size:13px; padding:6px 12px; border-radius:8px;
+  border:1px solid #c4ccd4; background:#fff; cursor:pointer; }
+.toolbar button { background:#0f7a3d; color:#fff; border-color:#0f7a3d; font-weight:600; }
 .toolbar button:disabled { opacity:.6; cursor:default; }
-#status { font-size:12.5px; color:var(--mute); margin-left:auto; }
-.err { background:#fdeceb; border:1px solid #f3c1bd; color:#9b2c25; padding:10px 14px; border-radius:10px; margin:10px 0; font-size:13px; display:none; }
-.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:12px 0 4px; }
-.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 16px; }
-.card .lbl { font-size:12.5px; color:var(--mute); min-height:38px; }
-.card .big { font-size:26px; font-weight:700; color:var(--teal); line-height:1.25; }
-.card .tg { font-size:12px; color:var(--mute); }
-.pass { color:var(--ok) !important; } .fail { color:var(--no) !important; }
-.tablewrap { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:12px; }
-table { border-collapse:collapse; width:100%; font-size:13.5px; }
-th, td { border-bottom:1px solid #eef2f0; padding:8px 10px; text-align:right; white-space:nowrap; }
-th:first-child, td:first-child { text-align:left; }
-thead th { background:var(--ink); color:#fff; font-weight:500; font-size:12.5px; }
-thead th small { display:block; font-weight:400; opacity:.8; font-size:11px; }
-tr.total td { background:#eef5f3; font-weight:600; border-top:2px solid var(--teal); }
-td.c-ok { background:#e4f6ea; color:var(--ok); font-weight:600; }
-td.c-no { background:#fde8e6; color:var(--no); font-weight:600; }
-td.c-na { color:#8a95a1; }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(480px,1fr)); gap:16px; }
-.panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px 12px; }
-.panel h3 { font-size:15px; color:var(--ink); font-weight:600; }
-.panel .def { font-size:12px; color:var(--mute); margin:2px 0 8px; min-height:34px; }
-.panel .chartbox { height:250px; }
-.panel table { font-size:12.5px; margin-top:8px; }
-.panel th, .panel td { padding:5px 8px; }
-.panel thead th { background:#eef5f3; color:var(--ink); font-weight:600; }
-.note { font-size:12px; color:#8a5a12; background:#fff6e5; border:1px solid #f1dcae; border-radius:8px; padding:6px 10px; margin-top:8px; }
-footer { margin-top:22px; font-size:12.5px; color:var(--mute); }
-@media (max-width:560px){ .grid{grid-template-columns:1fr;} h1{font-size:19px;} }
+#status { font-size:12.5px; color:#6b7785; margin-left:auto; }
+.summary { display:flex; gap:14px; flex-wrap:wrap; margin:14px 0; }
+.scard { flex:1; min-width:200px; background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:6px 16px; display:flex; align-items:center; gap:10px; }
+.scard .big { font-size:24px; font-weight:700; }
+.scard .lbl { font-size:12.5px; color:#52606d; }
+.pass{color:#0f7a3d}.fail{color:#c0392b}.nodata{color:#8a95a1}
+.chartbox { background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:10px 16px; height:250px; }
+/* กราฟเล็กรายอำเภอ — เห็นครบ 6 ตัวชี้วัดพร้อมกัน */
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.card { background:#fff; border:1px solid #e3e8ee; border-radius:10px; padding:8px 12px; cursor:pointer; min-width:0; }
+.card.ok{border-top:4px solid #2e9e5b}.card.no{border-top:4px solid #e05a4d}.card.nd{border-top:4px solid #c4ccd4}
+.card .name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nums{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;margin-bottom:3px}
+.nums .val{font-size:19px;font-weight:700;line-height:1.25}
+.nums .tgt{font-size:12px;color:#52606d}
+.nums .prev{font-size:12px;color:#1565c0}
+.nums .diff{font-size:12px;font-weight:600;margin-left:auto}
+.drow{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px;line-height:18px}
+.drow .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .dbar{height:10px;background:#eef1f4;border-radius:3px;position:relative;overflow:hidden}
+.drow .dbar .df{height:100%;border-radius:3px}
+.drow .dbar .dt{position:absolute;top:0;bottom:0;width:2px;background:#34495e}
+.drow .dv{text-align:right;min-width:50px;white-space:nowrap}
+.drow .dv .pct{font-weight:700}
+.cnt{display:none;color:#6b7785;font-size:11px}
+.cards.showcnt .cnt{display:inline}
+.dhead{font-size:12px;color:#6b7785}
+@media (max-width:900px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ body{padding:12px} .cards{gap:8px} .card{padding:7px 8px} .scard{min-width:140px;padding:6px 10px}
+  .drow{grid-template-columns:62px minmax(0,1fr) auto;gap:5px;font-size:11px} .drow .dv{min-width:42px} .card .name{font-size:12px}
+  .nums .diff{margin-left:0} .cards.showcnt{grid-template-columns:1fr} }
+/* รพ.สต. table */
+.legend { font-size:12px; color:#52606d; margin-bottom:10px; }
+.legend b { color:#1f2933; }
+.tablewrap { overflow-x:auto; }
+table.cmp { border-collapse:collapse; width:100%; font-size:13px; min-width:720px; background:#fff; }
+table.cmp th, table.cmp td { border:1px solid #eef1f4; padding:7px 9px; text-align:center; }
+table.cmp th { background:#2e6f4e; color:#fff; font-size:12px; font-weight:600; }
+table.cmp th .t { font-weight:400; color:#cfe6d8; font-size:11px; }
+table.cmp td.name { text-align:left; white-space:nowrap; }
+table.cmp td.owner { text-align:left; color:#52606d; font-size:12px; white-space:nowrap; }
+table.cmp tr.dist td { background:#eaf3ee; color:#0f5132; font-weight:700; text-align:left; }
+table.cmp tr.total td { background:#fbfdfc; font-weight:600; }
+table.cmp td .pc { font-weight:700; }
+table.cmp td.na { color:#c4ccd4; }
+.cellbar{ height:5px; border-radius:3px; margin-top:3px; background:#eef1f4; overflow:hidden; }
+.cellbar i{ display:block; height:100%; }
+.err{ background:#fdeceb; border:1px solid #f3c1bd; color:#9b2c25; padding:12px 14px; border-radius:10px; margin:12px 0; font-size:13.5px; display:none; }
+.note{ background:#fff8e1; border:1px solid #f5e0a3; color:#7a5a00; padding:10px 14px; border-radius:10px; margin:12px 0; font-size:13px; display:none; }
+footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
+.card.ct{border-top:4px solid #6f9c84}
+.card.wide{grid-column:1/-1}
+.ctval{color:#0f5132}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>ตัวชี้วัดทันตสาธารณสุข จังหวัดมุกดาหาร ปี 2570 — ทุกสังกัด รายอำเภอ</h1>
-  <div class="sub">Service Plan สาขาสุขภาพช่องปาก · ดึงจาก HDC 7 ข้อ · ข้อ 5 ผู้ต้องขัง ใช้ข้อมูลหน่วย 22799 (ไม่รวมข้อ 4.2 หมอพร้อม · 4.3 คิวนัด)</div>
+  <h1>KPI 2570 ทุกสังกัด — ตัวชี้วัดทันตสาธารณสุข รายอำเภอ</h1>
+  <div class="sub">สำนักงานสาธารณสุขจังหวัดมุกดาหาร · Service Plan สาขาสุขภาพช่องปาก · 7 ตัวชี้วัด (ไม่รวมข้อ 4.2 หมอพร้อม · 4.3 คิวนัด)</div>
 
   <div class="toolbar">
     <label>ปีงบประมาณ <select id="year"></select></label>
@@ -63,167 +89,145 @@ footer { margin-top:22px; font-size:12.5px; color:var(--mute); }
   </div>
   <div class="err" id="err"></div>
 
+  <div class="summary">
+    <div class="scard"><div class="big pass" id="s-pass">–</div><div class="lbl">ตัวชี้วัดผ่านเป้า (ระดับจังหวัด)</div></div>
+    <div class="scard"><div class="big fail" id="s-fail">–</div><div class="lbl">ต่ำกว่าเป้า</div></div>
+    <div class="scard"><div class="big nodata" id="s-nd">–</div><div class="lbl">ยังไม่มีข้อมูลใน HDC</div></div>
+    <div class="scard"><div class="big ctval" id="s-ct">–</div><div class="lbl">ติดตามเป็นจำนวน</div></div>
+  </div>
+
+  <h2 style="margin:10px 0 6px">ภาพรวมจังหวัดเทียบเป้าหมายและปีก่อน</h2>
+  <div class="chartbox"><canvas id="chart"></canvas></div>
+
+  <h2 style="margin:14px 0 0">ผลงานรายอำเภอ (เรียงตามผลงาน)</h2>
+  <div class="dhead" style="margin-bottom:6px">เส้นทึบ = เป้าหมาย · สีเขียว = ผ่าน / สีแดง = ต่ำกว่าเป้า / สีเทาเขียว = ติดตามจำนวน · แตะที่กราฟเพื่อดูจำนวน</div>
   <div class="cards" id="cards"></div>
 
-  <h2>ภาพรวมรายอำเภอ</h2>
-  <div class="tablewrap"><table id="matrix"><thead></thead><tbody></tbody></table></div>
-  <div class="sub" style="margin-top:6px">สีเขียว = ถึงเป้าหมาย · สีแดง = ต่ำกว่าเป้าหมาย · ไม่มีสี = ตัวชี้วัดแบบจำนวน ไม่มีเป้ารายอำเภอ</div>
+  <h2>ตารางสรุปรายอำเภอ</h2>
+  <div class="tablewrap"><table class="cmp" id="cmp"><thead></thead><tbody></tbody></table></div>
 
-  <h2>รายตัวชี้วัด</h2>
-  <div class="grid" id="panels"></div>
-
-  <footer>แหล่งข้อมูล: ระบบ HDC กระทรวงสาธารณสุข จ.มุกดาหาร · ทุกสังกัด · ดึงข้อมูลสดทุกครั้งที่เปิด · จัดทำโดยกลุ่มงานทันตสาธารณสุข สสจ.มุกดาหาร</footer>
+  <footer>แหล่งข้อมูล: ระบบ HDC กระทรวงสาธารณสุข จ.มุกดาหาร · ทุกสังกัด · ดึงสดทุกครั้งที่เปิด · ข้อ 4.1 เทียบเป้ารายอำเภอที่จังหวัดจัดสรรตามประชากร (รวม 152,850 ครั้ง) · ข้อ 5 ใช้รายงานอัตราการใช้บริการทันตกรรม หน่วย 22799 สถานพยาบาลเรือนจำจังหวัดมุกดาหาร · ข้อ 7 แสดงเฉพาะกลุ่มเป้าหมาย เพราะผลการดูแลบันทึกใน DMS Care Tools ยังไม่มีรายงานใน HDC</footer>
 </div>
 
 <script>
 const API = "https://api-hdc.moph.go.th/v1/reports/province/data/";
 const THAI_MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
-const TEAL="#1d7268", GREEN="#2e9e5b", RED="#e05a4d", SAND="#d9a15c";
+// เป้าจำนวนครั้งบริการ ปี 2570 (จังหวัด 152,850) จัดสรรรายอำเภอตามสัดส่วนประชากร
 const VISIT_TARGET = 152850;
-// ข้อ 5 ผู้ต้องขังได้รับบริการทันตกรรม (เป้าร้อยละ 80) — HDC รายงานอัตราการใช้บริการทันตกรรมรวมทุกสิทธิ แสดงรายหน่วยบริการ
-// แล้วเลือกหน่วย 22799 สถานพยาบาลเรือนจำจังหวัดมุกดาหาร
-const PRISON_REPORT = "99ccd1e29a5cdb81256fb3fa587698ef", PRISON_CODE = "22799";
-const PRISON_TARGET = 80;
-
-// kind: pct = ร้อยละ A/B เทียบเป้า · count = จำนวน
+const VISIT_DIST = {"เมืองมุกดาหาร":59970,"นิคมคำสร้อย":17877,"ดอนตาล":19845,"ดงหลวง":18706,"คำชะอี":19576,"หว้านใหญ่":8324,"หนองสูง":8553};
+const n0=v=>{const x=parseFloat(v);return isNaN(x)?0:x;};
+const ohsp=r=>r[0].map(x=>({name:x.a_name,A:n0(x.result),B:n0(x.target)}));
+// kind: pct = ร้อยละ A/B เทียบเป้า · visit = จำนวนครั้งเทียบเป้าจำนวน · count = จำนวน ไม่มีเป้า
 const IND = [
-  { key:"ex612", no:"2.1", short:"เด็ก 6–12 ปี ได้รับการตรวจช่องปาก", kind:"pct", target:50, src:"กบรส.",
-    def:"A = เด็ก 6–12 ปีที่ได้รับการตรวจช่องปาก · B = เด็ก 6–12 ปีในเขตรับผิดชอบ", colA:"ตรวจ (A)", colB:"เด็ก 6–12 ปี (B)",
-    reports:["43ce04569a6a81b4577daa7e5dc07b3c"], map:r=>ohsp(r[0]) },
-  { key:"seal", no:"2.3", short:"เด็ก 6–12 ปี เคลือบหลุมร่องฟันกรามแท้", kind:"pct", target:20, src:"กรมอนามัย",
-    def:"A = เด็ก 6–12 ปีที่ได้รับการเคลือบหลุมร่องฟันกรามแท้ · B = เด็ก 6–12 ปีในเขตรับผิดชอบ", colA:"เคลือบ (A)", colB:"เด็ก 6–12 ปี (B)",
-    reports:["8b6e9aa2219613b9b6443a7724b7fd04"], map:r=>ohsp(r[0]) },
-  { key:"dm", no:"3", short:"ผู้ป่วยเบาหวานได้ตรวจคัดกรองช่องปาก", kind:"pct", target:50, src:"กรมอนามัย",
-    def:"A = ผู้ป่วยเบาหวานที่ได้ตรวจคัดกรองสุขภาพช่องปาก · B = ผู้ป่วยเบาหวานในเขตรับผิดชอบ", colA:"คัดกรอง (A)", colB:"ผู้ป่วยเบาหวาน (B)",
-    reports:["cf714db04a8775d593e6a873d3dd3ea5"], map:r=>ohsp(r[0]) },
-  { key:"visit", no:"4.1", short:"จำนวนครั้งบริการสุขภาพช่องปาก", kind:"count", unit:"ครั้ง", src:"กบรส.",
-    def:"ผู้ป่วยนอกที่รับบริการทันตกรรม รวมทุกสิทธิ (ครั้ง) · เป้าจังหวัด 152,850 ครั้ง", colA:"ครั้ง",
-    reports:["1b7a1fcbcd6cc2abae4c26d17d2b7045"], map:r=>r[0].map(x=>({code:x.a_code,name:x.a_name,A:+x.result||0})) },
-  { key:"dent", no:"6", short:"ฟันเทียม", kind:"count", unit:"ราย", src:"กรมอนามัย",
-    def:"ใส่ฟันเทียมถอดได้ทั้งปาก/เกือบทั้งปาก รวมกลุ่มก่อนวัยสูงอายุและผู้สูงอายุ (ราย)", colA:"ราย",
+  { key:"ex612", no:"2.1", short:"เด็ก 6–12 ปี ได้รับการตรวจช่องปาก", clabel:["2.1 เด็ก 6–12 ปี","ตรวจช่องปาก"], kind:"pct", target:50, unit:"คน",
+    reports:["43ce04569a6a81b4577daa7e5dc07b3c"], map:ohsp },
+  { key:"seal", no:"2.3", short:"เด็ก 6–12 ปี เคลือบหลุมร่องฟันกรามแท้", clabel:["2.3 เด็ก 6–12 ปี","เคลือบหลุมร่องฟัน"], kind:"pct", target:20, unit:"คน",
+    reports:["8b6e9aa2219613b9b6443a7724b7fd04"], map:ohsp },
+  { key:"dm", no:"3", short:"เบาหวานได้ตรวจคัดกรองช่องปาก", clabel:["3 เบาหวาน","ตรวจช่องปาก"], kind:"pct", target:50, unit:"คน",
+    reports:["cf714db04a8775d593e6a873d3dd3ea5"], map:ohsp },
+  { key:"visit", no:"4.1", short:"จำนวนครั้งบริการสุขภาพช่องปาก", kind:"visit", target:100, unit:"ครั้ง",
+    reports:["1b7a1fcbcd6cc2abae4c26d17d2b7045"], map:r=>r[0].map(x=>({name:x.a_name,A:n0(x.result),B:VISIT_DIST[x.a_name]||0})) },
+  { key:"dent", no:"6", short:"ฟันเทียม", kind:"count", unit:"ราย",
     reports:["8faa4dcd6a3b538eeef06383ff1fe41c","0bbcba70dfcb5a9581214c43ddde7bee"],
-    map:r=>{ const m={}; r.forEach(rows=>rows.forEach(x=>{ const c=x.a_code; m[c]=m[c]||{code:c,name:x.a_name,A:0}; m[c].A+=(+x.result||0)+(+x.result1||0); })); return Object.values(m); } },
-  { key:"eld", no:"7", short:"ผู้สูงอายุเสี่ยงด้านช่องปาก (กลุ่มเป้าหมาย)", kind:"count", unit:"คน", src:"กรมอนามัย", prevYear:true,
-    def:"ผู้สูงอายุที่คัดกรอง 9 ด้านในปีก่อนหน้าแล้วพบเสี่ยงด้านสุขภาพช่องปาก = กลุ่มที่ต้องได้รับการดูแลร้อยละ 70", colA:"พบเสี่ยง (คน)",
-    note:"ผลการดูแลบันทึกในระบบ DMS Care Tools ยังไม่มีรายงานใน HDC จึงแสดงเฉพาะกลุ่มเป้าหมายและจำนวนที่ต้องดูแล",
-    reports:["3ed685f555bc1579c821ecc548fc0ee2"],
-    map:r=>r[0].map(x=>({code:x.a_code,name:x.a_name,A:+x.result8_2||0,S:+x.result8||0})) }
+    map:r=>{ const m={}; r.flat().forEach(x=>{ m[x.a_code]=m[x.a_code]||{name:x.a_name,A:0}; m[x.a_code].A+=n0(x.result)+n0(x.result1); }); return Object.values(m); } },
+  { key:"eld", no:"7", short:"ผู้สูงอายุเสี่ยงช่องปาก (กลุ่มเป้าหมาย)", kind:"count", unit:"คน", prevYear:true,
+    reports:["3ed685f555bc1579c821ecc548fc0ee2"], map:r=>r[0].map(x=>({name:x.a_name,A:n0(x.result8_2),S:n0(x.result8)})) },
+  { key:"prison", no:"5", short:"ผู้ต้องขังได้รับบริการทันตกรรม", clabel:["5 ผู้ต้องขัง","ได้รับบริการ"], kind:"pct", target:80, unit:"คน", td:"provider", single:true,
+    reports:["99ccd1e29a5cdb81256fb3fa587698ef"], map:r=>r[0].filter(x=>String(x.a_code)==="22799").map(x=>({name:"เรือนจำ",A:n0(x.result),B:n0(x.target)})) }
 ];
-function ohsp(rows){ return rows.map(x=>({code:x.a_code,name:x.a_name,A:+x.result||0,B:+x.target||0})); }
-
-const charts={};
+let chart=null;
 const fmt=n=>Number(n).toLocaleString("th-TH");
-const pct=(a,b)=>b?a/b*100:null;
+const f2=v=>v==null?"–":v.toFixed(2)+"%";
 function currentFY(){ const n=new Date(); let fy=n.getFullYear()+543; if(n.getMonth()+1>=10) fy+=1; return fy; }
 function buildYearOptions(){ const sel=document.getElementById('year'); const cur=currentFY();
-  for(let y=cur;y>=cur-3;y--){ const o=document.createElement('option'); o.value=y; o.textContent=y; sel.appendChild(o);} sel.value=cur; }
-function qs(year, td="ampur"){ return "table_display="+td+"&year="+year+"&month=ALL&zone=10&province_code=49&district_code=ALL"
+  for(let y=cur;y>=cur-3;y--){ const o=document.createElement('option'); o.value=y; o.textContent=y; sel.appendChild(o); } sel.value=cur; }
+function qs(year,td){ return "table_display="+td+"&year="+year+"&month=ALL&zone=10&province_code=49&district_code=ALL"
   +"&subdistrict_code=ALL&department_code=ALL&organization_type=ALL&ministry=ALL&hospital=ALL&service_plan=ALL"
   +"&jurisdiction_code=ALL&freeze_month=ALL&mental_code=ALL&mental_group_code=ALL&custom=[]"; }
-async function fetchRows(id, year, td){
-  const r=await fetch(API+id+"?"+qs(year, td),{headers:{Accept:"application/json",domain:"mdh"}});
+async function fetchRows(id,year,td){
+  const r=await fetch(API+id+"?"+qs(year,td),{headers:{Accept:"application/json",domain:"mdh"}});
   const j=await r.json(); if(!j.ok) throw new Error(j.message||"API error");
   return (j.rows&&j.rows[0]&&j.rows[0].data)||[];
 }
-async function loadInd(ind, year){
-  const y = ind.prevYear ? year-1 : year;
-  const raw = await Promise.all(ind.reports.map(id=>fetchRows(id,y)));
-  const rows = ind.map(raw).filter(d=>d.code).sort((a,b)=>String(a.code).localeCompare(String(b.code)));
-  rows.forEach(d=>{ d.p = ind.kind==="pct" ? pct(d.A,d.B) : null; });
-  const A=rows.reduce((s,d)=>s+d.A,0), B=rows.reduce((s,d)=>s+(d.B||0),0);
-  return { rows, A, B, p: ind.kind==="pct"?pct(A,B):null, dataYear:y };
-}
-async function loadPrison(year){
-  const rows=await fetchRows(PRISON_REPORT, year, "provider");
-  const x=rows.find(d=>String(d.a_code)===PRISON_CODE);
-  return x ? {A:+x.result||0, B:+x.target||0} : null;
+async function loadInd(ind,year){
+  const rows=ind.map(await Promise.all(ind.reports.map(id=>fetchRows(id,year,ind.td||"ampur")))).filter(d=>d.name);
+  const A=rows.reduce((s,d)=>s+d.A,0); const B=ind.kind==="visit"?VISIT_TARGET:rows.reduce((s,d)=>s+(d.B||0),0);
+  const has=ind.kind!=="count"; rows.forEach(d=>{ d.p=has&&d.B?d.A/d.B*100:null; });
+  const empty=!rows.length||(ind.kind==="pct"?!B:!A);
+  return { rows, A, B, empty, S:rows.reduce((s,d)=>s+(d.S||0),0), p:has&&B&&!empty?A/B*100:null };
 }
 async function loadAll(){
   const btn=document.getElementById('refresh'),stat=document.getElementById('status'),err=document.getElementById('err');
   btn.disabled=true; err.style.display='none'; stat.textContent='กำลังดึงข้อมูลสด…';
   const year=+document.getElementById('year').value;
-  const [res,[pr]]=await Promise.all([Promise.allSettled(IND.map(i=>loadInd(i,year))), Promise.allSettled([loadPrison(year)])]);
-  const data={}, failed=[];
-  res.forEach((r,i)=>{ if(r.status==="fulfilled") data[IND[i].key]=r.value; else failed.push(IND[i].no); });
-  if(pr.status==="fulfilled") data.prison=pr.value; else failed.push("5");
-  render(data, year);
-  if(failed.length){ err.style.display='block'; err.textContent='ดึงข้อมูลไม่สำเร็จบางตัวชี้วัด: ข้อ '+failed.join(', ')+' — กด "อัพเดทข้อมูล" อีกครั้ง'; }
+  const [cur,prev]=await Promise.all([
+    Promise.allSettled(IND.map(i=>loadInd(i,i.prevYear?year-1:year))),
+    Promise.allSettled(IND.map(i=>i.prevYear?Promise.resolve(null):loadInd(i,year-1)))]);
+  const ok=r=>r.status==="fulfilled"?r.value:null;
+  const data=IND.map((ind,i)=>({ind,d:ok(cur[i]),q:ok(prev[i])}));
+  renderOverview(data,year); renderCards(data,year); renderTable(data);
+  const failed=data.filter(x=>!x.d).map(x=>x.ind.no);
+  if(failed.length){ err.style.display='block'; err.textContent='ดึงข้อมูลไม่สำเร็จ: ข้อ '+failed.join(', ')+' — กด "อัพเดทข้อมูล" อีกครั้ง'; }
   const n=new Date();
-  stat.textContent='อัพเดทล่าสุด: '+n.getDate()+' '+THAI_MONTHS[n.getMonth()]+' '+(n.getFullYear()+543)+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  stat.textContent=failed.length===IND.length?'เกิดข้อผิดพลาด':'อัพเดทล่าสุด: '+n.getDate()+' '+THAI_MONTHS[n.getMonth()]+' '+(n.getFullYear()+543)+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   btn.disabled=false;
 }
-function targetLine(target, label){
-  return {id:"tl",afterDraw(ch){ const x=ch.scales.x.getPixelForValue(target); const a=ch.chartArea; const ctx=ch.ctx;
-    ctx.save();ctx.strokeStyle="#c0392b";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x,a.top);ctx.lineTo(x,a.bottom);ctx.stroke();
-    ctx.fillStyle="#c0392b";ctx.font="11px Prompt, sans-serif";ctx.fillText(label,x+3,a.top+11);ctx.restore(); }};
+function renderOverview(data,year){
+  const T=data.filter(x=>x.ind.kind!=="count"), has=T.filter(x=>x.d&&x.d.p!=null), pass=has.filter(x=>x.d.p>=x.ind.target).length;
+  document.getElementById('s-pass').textContent=pass;
+  document.getElementById('s-fail').textContent=has.length-pass;
+  document.getElementById('s-nd').textContent=data.filter(x=>x.d&&x.d.empty).length;
+  document.getElementById('s-ct').textContent=data.filter(x=>x.ind.kind==="count"&&x.d&&!x.d.empty).length;
+  const P=data.filter(x=>x.ind.kind==="pct"); const v=x=>x&&x.p!=null?+x.p.toFixed(2):null;
+  if(chart) chart.destroy();
+  Chart.defaults.font.family='"Prompt", sans-serif';
+  chart=new Chart(document.getElementById('chart'),{ type:'bar',
+    data:{ labels:P.map(x=>x.ind.clabel), datasets:[
+      {label:'ผลงาน '+year+' (%)', data:P.map(x=>v(x.d)), backgroundColor:P.map(x=>v(x.d)==null?'#c4ccd4':(x.d.p>=x.ind.target?'#2e9e5b':'#e05a4d')), borderRadius:6},
+      {label:'เป้าหมาย (%)', data:P.map(x=>x.ind.target), backgroundColor:'#cfd8e0', borderRadius:6},
+      {label:'ผลงาน '+(year-1)+' (%)', data:P.map(x=>v(x.q)), backgroundColor:'#9ec5e8', borderRadius:6} ]},
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{position:'top'}, tooltip:{callbacks:{ title:i=>P[i[0].dataIndex].ind.short, label:i=>i.dataset.label+': '+(i.raw==null?'ยังไม่มีข้อมูล':i.formattedValue+'%') }}},
+      scales:{ y:{beginAtZero:true, max:100, title:{display:true,text:'ร้อยละ'}}, x:{ticks:{font:{size:11},autoSkip:false}} } } });
 }
-function hbar(id, labels, values, colors, isPct, target){
-  if(charts[id]) charts[id].destroy();
-  const maxX = isPct ? Math.max(100, Math.ceil(Math.max(...values,target||0)/10)*10) : undefined;
-  charts[id]=new Chart(document.getElementById(id),{type:"bar",
-    data:{labels,datasets:[{data:values,backgroundColor:colors,borderRadius:5,barPercentage:.75}]},
-    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,layout:{padding:{right:14}},
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>isPct?Number(i.raw).toFixed(2)+"%":fmt(i.raw)}}},
-      scales:{ x:{beginAtZero:true,max:maxX,ticks:{font:{family:"Prompt",size:11},callback:v=>isPct?v+"%":fmt(v)}},
-               y:{ticks:{autoSkip:false,font:{family:"Prompt",size:12.5}},afterFit(s){ s.width=Math.max(s.width,118); }} }},
-    plugins: (isPct&&target!=null) ? [targetLine(target,"เป้า "+target+"%")] : []});
-}
-function render(data, year){
-  // ---- cards
-  const cards=document.getElementById('cards'); cards.innerHTML="";
-  IND.forEach(ind=>{ const d=data[ind.key]; let big="–", cls="", tg="";
-    if(d){
-      if(ind.kind==="pct"){ big=d.p==null?"–":d.p.toFixed(2)+"%"; cls=d.p==null?"":(d.p>=ind.target?"pass":"fail"); tg="เป้า ร้อยละ "+ind.target; }
-      else if(ind.key==="visit"){ big=fmt(d.A); const pp=d.A/VISIT_TARGET*100; cls=pp>=100?"pass":""; tg="เป้า "+fmt(VISIT_TARGET)+" ครั้ง · ได้ "+pp.toFixed(1)+"%"; }
-      else if(ind.key==="eld"){ big=fmt(d.A); tg="ต้องดูแลร้อยละ 70 = "+fmt(Math.ceil(d.A*0.7))+" คน · ฐานปี "+d.dataYear; }
-      else { big=fmt(d.A); tg="หน่วย: "+ind.unit; }
-    }
-    cards.insertAdjacentHTML("beforeend",`<div class="card"><div class="lbl">ข้อ ${ind.no} · ${ind.short}</div><div class="big ${cls}">${big}</div><div class="tg">${tg}</div></div>`); });
-  { const P=data.prison; const pp = P ? pct(P.A,P.B) : null;
-    const big = pp==null ? "–" : pp.toFixed(2)+"%"; const cls = pp==null ? "" : (pp>=PRISON_TARGET?"pass":"fail");
-    const tg = "เป้า ร้อยละ "+PRISON_TARGET+(pp==null ? "" : " · "+fmt(P.A)+" / "+fmt(P.B))+" · HDC หน่วย "+PRISON_CODE;
-    const html=`<div class="card"><div class="lbl">ข้อ 5 · ผู้ต้องขังได้รับบริการทันตกรรม</div><div class="big ${cls}">${big}</div><div class="tg">${tg}</div></div>`;
-    const at=IND.findIndex(i=>i.key==="visit"); cards.children[at].insertAdjacentHTML("afterend",html); }
-  // ---- matrix
-  const names={}; IND.forEach(ind=>{ const d=data[ind.key]; if(d) d.rows.forEach(r=>names[r.code]=r.name); });
-  const codes=Object.keys(names).sort();
-  document.querySelector("#matrix thead").innerHTML="<tr><th>อำเภอ</th>"+IND.map(i=>`<th>ข้อ ${i.no}<small>${i.kind==="pct"?"เป้า "+i.target+"%":i.unit}</small></th>`).join("")+"</tr>";
-  const cell=(ind,v,isTot)=>{ if(v==null) return '<td class="c-na">–</td>';
-    if(ind.kind==="pct") return `<td class="${v>=ind.target?'c-ok':'c-no'}">${v.toFixed(2)}</td>`;
-    return `<td>${fmt(v)}</td>`; };
-  const tb=document.querySelector("#matrix tbody"); tb.innerHTML="";
-  codes.forEach(c=>{ tb.insertAdjacentHTML("beforeend","<tr><td>"+names[c]+"</td>"+IND.map(ind=>{ const d=data[ind.key]; const r=d&&d.rows.find(x=>x.code===c);
-      return cell(ind, r?(ind.kind==="pct"?r.p:r.A):null); }).join("")+"</tr>"); });
-  tb.insertAdjacentHTML("beforeend",'<tr class="total"><td>รวมจังหวัด</td>'+IND.map(ind=>{ const d=data[ind.key]; return cell(ind, d?(ind.kind==="pct"?d.p:d.A):null); }).join("")+"</tr>");
-  // ---- panels
-  const panels=document.getElementById('panels'); panels.innerHTML="";
-  IND.forEach(ind=>{ const d=data[ind.key];
-    let html=`<div class="panel"><h3>ข้อ ${ind.no} · ${ind.short}${ind.kind==="pct"?" — เป้าร้อยละ "+ind.target:""}</h3><div class="def">${ind.def} · ${ind.src}</div>`;
-    if(!d){ html+='<div class="note">ดึงข้อมูลไม่สำเร็จ</div></div>'; panels.insertAdjacentHTML("beforeend",html); return; }
-    html+=`<div class="chartbox"><canvas id="ch-${ind.key}"></canvas></div><table><thead><tr><th>อำเภอ</th>`;
-    if(ind.kind==="pct") html+=`<th>${ind.colB}</th><th>${ind.colA}</th><th>ร้อยละ</th>`;
-    else if(ind.key==="eld") html+=`<th>คัดกรอง (คน)</th><th>${ind.colA}</th><th>ต้องดูแล 70% (คน)</th>`;
-    else html+=`<th>${ind.colA}</th><th>สัดส่วน</th>`;
-    html+="</tr></thead><tbody>";
-    const sorted=[...d.rows].sort((a,b)=> ind.kind==="pct" ? (b.p||0)-(a.p||0) : b.A-a.A);
-    sorted.forEach(r=>{ html+=`<tr><td>${r.name}</td>`;
-      if(ind.kind==="pct") html+=`<td>${fmt(r.B)}</td><td>${fmt(r.A)}</td><td class="${r.p==null?'':(r.p>=ind.target?'pass':'fail')}" style="font-weight:600">${r.p==null?'–':r.p.toFixed(2)+'%'}</td>`;
-      else if(ind.key==="eld") html+=`<td>${fmt(r.S)}</td><td>${fmt(r.A)}</td><td>${fmt(Math.ceil(r.A*0.7))}</td>`;
-      else html+=`<td>${fmt(r.A)}</td><td>${d.A?(r.A/d.A*100).toFixed(1):0}%</td>`;
-      html+="</tr>"; });
-    html+='<tr class="total"><td>รวมจังหวัด</td>';
-    if(ind.kind==="pct") html+=`<td>${fmt(d.B)}</td><td>${fmt(d.A)}</td><td class="${d.p==null?'':(d.p>=ind.target?'pass':'fail')}">${d.p==null?'–':d.p.toFixed(2)+'%'}</td>`;
-    else if(ind.key==="eld") html+=`<td>${fmt(d.rows.reduce((s,r)=>s+r.S,0))}</td><td>${fmt(d.A)}</td><td>${fmt(Math.ceil(d.A*0.7))}</td>`;
-    else html+=`<td>${fmt(d.A)}</td><td>100%</td>`;
-    html+="</tr></tbody></table>";
-    if(ind.prevYear) html+=`<div class="sub" style="margin-top:6px">ฐานข้อมูลการคัดกรองปีงบประมาณ ${d.dataYear}</div>`;
-    if(ind.note) html+=`<div class="note">${ind.note}</div>`;
-    html+="</div>";
-    panels.insertAdjacentHTML("beforeend",html);
-    const vals=sorted.map(r=>ind.kind==="pct"?+(r.p||0).toFixed(2):r.A);
-    const cols= ind.kind==="pct" ? sorted.map(r=>(r.p||0)>=ind.target?GREEN:RED) : (ind.key==="eld"?SAND:TEAL);
-    hbar("ch-"+ind.key, sorted.map(r=>r.name), vals, cols, ind.kind==="pct", ind.target);
+function renderCards(data,year){
+  const cards=document.getElementById('cards'); cards.innerHTML='';
+  cards.onclick=()=>cards.classList.toggle('showcnt');
+  data.forEach(({ind,d,q})=>{
+    const el=document.createElement('div'), wide=ind.single?' wide':'', nm=`<div class="name" title="${ind.short}">${ind.no}. ${ind.short}</div>`;
+    cards.appendChild(el);
+    const T=ind.kind==="visit"?'เป้า '+fmt(VISIT_TARGET)+' ครั้ง':'เป้า '+ind.target+'%';
+    const prev=!q||q.empty?'':`<div class="prev">ปี ${year-1}: ${ind.kind==="pct"?f2(q.p):fmt(q.A)+' '+ind.unit}</div>`;
+    if(!d||d.empty){ el.className='card nd'+wide;
+      el.innerHTML=nm+`<div class="nums"><div class="val nodata">–</div>${ind.kind==="count"?'':`<div class="tgt">${T}</div>`}${prev}</div><div class="dhead">${d?'HDC ยังไม่มีข้อมูลปีงบ '+year:'ดึงข้อมูลไม่สำเร็จ'}</div>`; return; }
+    if(ind.kind==="count"){
+      const mx=Math.max(...d.rows.map(r=>r.A),1)*1.04, eld=ind.key==="eld";
+      el.className='card ct';
+      el.innerHTML=nm+`<div class="nums"><div class="val ctval">${fmt(d.A)} ${ind.unit}</div>${prev}`
+        +(eld?`<div class="tgt">ต้องดูแล 70% = ${fmt(Math.round(d.A*.7))} คน</div><div class="prev">ฐานปี ${year-1}</div>`:'')+`</div>`
+        +[...d.rows].sort((a,b)=>b.A-a.A).map(r=>`<div class="drow"><div class="dn">${r.name}</div><div class="dbar"><div class="df" style="width:${r.A/mx*100}%;background:#a5c6b4"></div></div>
+          <div class="dv">${eld?`<span class="cnt">ต้องดูแล ${fmt(Math.round(r.A*.7))} ·</span> `:''}<span class="pct ctval">${fmt(r.A)}</span></div></div>`).join('');
+      return; }
+    const ok=d.p>=ind.target, diff=(d.p-ind.target).toFixed(2), dmax=Math.max(ind.target,...d.rows.map(r=>r.p||0),1)*1.04;
+    const big=ind.kind==="visit"?fmt(d.A)+' ครั้ง':f2(d.p);
+    el.className='card '+(ok?'ok':'no')+wide;
+    el.innerHTML=nm+`<div class="nums"><div class="val ${ok?'pass':'fail'}">${big}</div><div class="tgt">${T}</div>${prev}
+      <div class="diff ${ok?'pass':'fail'}">${ind.kind==="visit"?d.p.toFixed(1)+'% ของเป้า':(ok?'ผ่านเป้า ':'ต่ำกว่าเป้า ')+(diff>0?'+':'')+diff}</div>
+      ${ind.single?'':`<div class="cnt">รวม ${fmt(d.A)}/${fmt(d.B)} ${ind.unit}</div>`}</div>`
+      +[...d.rows].sort((a,b)=>(b.p||0)-(a.p||0)).map(r=>{ const k=r.p!=null&&r.p>=ind.target;
+        return `<div class="drow" title="${r.name}: ${fmt(r.A)}/${fmt(r.B)} ${ind.unit}"><div class="dn">${r.name}</div>
+          <div class="dbar"><div class="df" style="width:${(r.p||0)/dmax*100}%;background:${k?'#7cc69b':'#eda49c'}"></div><div class="dt" style="left:${ind.target/dmax*100}%"></div></div>
+          <div class="dv"><span class="cnt">${fmt(r.A)}/${fmt(r.B)}</span> <span class="pct" style="color:${k?'#0f7a3d':'#c0392b'}">${f2(r.p)}</span></div></div>`; }).join('');
   });
+}
+function renderTable(data){
+  const X=data.filter(x=>!x.ind.single), base=X.find(x=>x.d&&x.d.rows.length);
+  document.querySelector('#cmp thead').innerHTML='<tr><th style="text-align:left">อำเภอ</th>'+X.map(({ind})=>`<th title="${ind.short}">ข้อ ${ind.no}<br><span class="t">${ind.kind==="pct"?'เป้า '+ind.target+'%':ind.unit}</span></th>`).join('')+'</tr>';
+  const cell=({ind,d},r)=>{ if(!d||d.empty||!r) return '<td class="na">–</td>';
+    if(ind.kind!=="pct") return `<td><span class="pc">${fmt(r.A)}</span></td>`;
+    const k=r.p!=null&&r.p>=ind.target; return `<td title="${fmt(r.A)}/${fmt(r.B)}"><span class="pc" style="color:${k?'#0f7a3d':'#c0392b'}">${f2(r.p)}</span><div class="cellbar"><i style="width:${Math.min(100,(r.p||0)/Math.max(ind.target,r.p||0)*100)}%;background:${k?'#7cc69b':'#eda49c'}"></i></div></td>`; };
+  document.querySelector('#cmp tbody').innerHTML=!base?'':'<tr class="dist"><td>รวมจังหวัด</td>'+X.map(x=>cell(x,x.d).replace('<td','<td style="text-align:center"')).join('')+'</tr>'
+    +base.d.rows.map(b=>`<tr><td class="name">${b.name}</td>`+X.map(x=>cell(x,x.d&&x.d.rows.find(r=>r.name===b.name))).join('')+'</tr>').join('');
 }
 buildYearOptions();
 document.getElementById('year').addEventListener('change', loadAll);
