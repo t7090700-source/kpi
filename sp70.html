@@ -54,7 +54,7 @@ footer { margin-top:22px; font-size:12.5px; color:var(--mute); }
 <body>
 <div class="wrap">
   <h1>ตัวชี้วัดทันตสาธารณสุข จังหวัดมุกดาหาร ปี 2570 — ทุกสังกัด รายอำเภอ</h1>
-  <div class="sub">Service Plan สาขาสุขภาพช่องปาก · ดึงจาก HDC 6 ข้อ · ข้อ 5 ผู้ต้องขัง กรอกตัวเลขจากผู้รับผิดชอบ (ไม่รวมข้อ 4.2 หมอพร้อม · 4.3 คิวนัด)</div>
+  <div class="sub">Service Plan สาขาสุขภาพช่องปาก · ดึงจาก HDC 7 ข้อ · ข้อ 5 ผู้ต้องขัง ใช้ข้อมูลหน่วย 22799 (ไม่รวมข้อ 4.2 หมอพร้อม · 4.3 คิวนัด)</div>
 
   <div class="toolbar">
     <label>ปีงบประมาณ <select id="year"></select></label>
@@ -80,12 +80,9 @@ const API = "https://api-hdc.moph.go.th/v1/reports/province/data/";
 const THAI_MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const TEAL="#1d7268", GREEN="#2e9e5b", RED="#e05a4d", SAND="#d9a15c";
 const VISIT_TARGET = 152850;
-// ข้อ 5 ผู้ต้องขังได้รับบริการทันตกรรม (เป้าร้อยละ 80) — HDC สาธารณะแยกรายหน่วย 22799 (เรือนจำจังหวัดมุกดาหาร) ไม่ได้
-// จึงให้ผู้รับผิดชอบกรอก: served = ผู้ต้องขังที่ได้รับบริการทันตกรรม (คน, จาก HDC หน่วย 22799), total = ผู้ต้องขังทั้งหมด (คน, จากเรือนจำ)
-const PRISON = {
-  2569: { pct: 78.01, asof: "30 ก.ย. 2569", src: "ทีมทันตกรรมเรือนจำ" },
-  2570: { served: null, total: null, asof: "", src: "HDC หน่วย 22799 / เรือนจำจังหวัดมุกดาหาร" }
-};
+// ข้อ 5 ผู้ต้องขังได้รับบริการทันตกรรม (เป้าร้อยละ 80) — HDC รายงานอัตราการใช้บริการทันตกรรมรวมทุกสิทธิ แสดงรายหน่วยบริการ
+// แล้วเลือกหน่วย 22799 สถานพยาบาลเรือนจำจังหวัดมุกดาหาร
+const PRISON_REPORT = "99ccd1e29a5cdb81256fb3fa587698ef", PRISON_CODE = "22799";
 const PRISON_TARGET = 80;
 
 // kind: pct = ร้อยละ A/B เทียบเป้า · count = จำนวน
@@ -120,11 +117,11 @@ const pct=(a,b)=>b?a/b*100:null;
 function currentFY(){ const n=new Date(); let fy=n.getFullYear()+543; if(n.getMonth()+1>=10) fy+=1; return fy; }
 function buildYearOptions(){ const sel=document.getElementById('year'); const cur=currentFY();
   for(let y=cur;y>=cur-3;y--){ const o=document.createElement('option'); o.value=y; o.textContent=y; sel.appendChild(o);} sel.value=cur; }
-function qs(year){ return "table_display=ampur&year="+year+"&month=ALL&zone=10&province_code=49&district_code=ALL"
+function qs(year, td="ampur"){ return "table_display="+td+"&year="+year+"&month=ALL&zone=10&province_code=49&district_code=ALL"
   +"&subdistrict_code=ALL&department_code=ALL&organization_type=ALL&ministry=ALL&hospital=ALL&service_plan=ALL"
   +"&jurisdiction_code=ALL&freeze_month=ALL&mental_code=ALL&mental_group_code=ALL&custom=[]"; }
-async function fetchRows(id, year){
-  const r=await fetch(API+id+"?"+qs(year),{headers:{Accept:"application/json",domain:"mdh"}});
+async function fetchRows(id, year, td){
+  const r=await fetch(API+id+"?"+qs(year, td),{headers:{Accept:"application/json",domain:"mdh"}});
   const j=await r.json(); if(!j.ok) throw new Error(j.message||"API error");
   return (j.rows&&j.rows[0]&&j.rows[0].data)||[];
 }
@@ -136,13 +133,19 @@ async function loadInd(ind, year){
   const A=rows.reduce((s,d)=>s+d.A,0), B=rows.reduce((s,d)=>s+(d.B||0),0);
   return { rows, A, B, p: ind.kind==="pct"?pct(A,B):null, dataYear:y };
 }
+async function loadPrison(year){
+  const rows=await fetchRows(PRISON_REPORT, year, "provider");
+  const x=rows.find(d=>String(d.a_code)===PRISON_CODE);
+  return x ? {A:+x.result||0, B:+x.target||0} : null;
+}
 async function loadAll(){
   const btn=document.getElementById('refresh'),stat=document.getElementById('status'),err=document.getElementById('err');
   btn.disabled=true; err.style.display='none'; stat.textContent='กำลังดึงข้อมูลสด…';
   const year=+document.getElementById('year').value;
-  const res=await Promise.allSettled(IND.map(i=>loadInd(i,year)));
+  const [res,[pr]]=await Promise.all([Promise.allSettled(IND.map(i=>loadInd(i,year))), Promise.allSettled([loadPrison(year)])]);
   const data={}, failed=[];
   res.forEach((r,i)=>{ if(r.status==="fulfilled") data[IND[i].key]=r.value; else failed.push(IND[i].no); });
+  if(pr.status==="fulfilled") data.prison=pr.value; else failed.push("5");
   render(data, year);
   if(failed.length){ err.style.display='block'; err.textContent='ดึงข้อมูลไม่สำเร็จบางตัวชี้วัด: ข้อ '+failed.join(', ')+' — กด "อัพเดทข้อมูล" อีกครั้ง'; }
   const n=new Date();
@@ -176,12 +179,11 @@ function render(data, year){
       else { big=fmt(d.A); tg="หน่วย: "+ind.unit; }
     }
     cards.insertAdjacentHTML("beforeend",`<div class="card"><div class="lbl">ข้อ ${ind.no} · ${ind.short}</div><div class="big ${cls}">${big}</div><div class="tg">${tg}</div></div>`); });
-  { const P=PRISON[year]||{}; const pp = P.pct!=null ? P.pct : (P.served!=null&&P.total ? P.served/P.total*100 : null);
-    const big = pp==null ? "รอข้อมูล" : pp.toFixed(2)+"%"; const cls = pp==null ? "" : (pp>=PRISON_TARGET?"pass":"fail");
-    let tg = "เป้า ร้อยละ "+PRISON_TARGET+" · กรอกโดยผู้รับผิดชอบ";
-    if(P.served!=null&&P.total) tg = fmt(P.served)+" / "+fmt(P.total)+" คน · "+(P.asof?"ณ "+P.asof:"");
-    else if(P.pct!=null) tg = "เป้า ร้อยละ "+PRISON_TARGET+" · "+P.src+" ณ "+P.asof;
-    cards.insertAdjacentHTML("beforeend",`<div class="card"><div class="lbl">ข้อ 5 · ผู้ต้องขังได้รับบริการทันตกรรม</div><div class="big ${cls}">${big}</div><div class="tg">${tg}</div></div>`); }
+  { const P=data.prison; const pp = P ? pct(P.A,P.B) : null;
+    const big = pp==null ? "–" : pp.toFixed(2)+"%"; const cls = pp==null ? "" : (pp>=PRISON_TARGET?"pass":"fail");
+    const tg = "เป้า ร้อยละ "+PRISON_TARGET+(pp==null ? "" : " · "+fmt(P.A)+" / "+fmt(P.B))+" · HDC หน่วย "+PRISON_CODE;
+    const html=`<div class="card"><div class="lbl">ข้อ 5 · ผู้ต้องขังได้รับบริการทันตกรรม</div><div class="big ${cls}">${big}</div><div class="tg">${tg}</div></div>`;
+    const at=IND.findIndex(i=>i.key==="visit"); cards.children[at].insertAdjacentHTML("afterend",html); }
   // ---- matrix
   const names={}; IND.forEach(ind=>{ const d=data[ind.key]; if(d) d.rows.forEach(r=>names[r.code]=r.name); });
   const codes=Object.keys(names).sort();
