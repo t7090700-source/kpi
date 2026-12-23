@@ -109,10 +109,6 @@ table.cmp thead th{vertical-align:top;line-height:1.35;min-width:108px}
   <div class="dhead" style="margin-bottom:6px">ตัวเลขขวามือ = ผลงานของอำเภอนั้น · ขีดดำ = เป้าหมาย · สีเขียว = ถึงเป้า / สีแดง = ยังไม่ถึงเป้า · แตะที่กราฟเพื่อดูจำนวน</div>
   <div class="cards" id="cards"></div>
 
-  <h2>ตารางสรุปรายอำเภอ</h2>
-  <div class="tablewrap"><table class="cmp" id="cmp"><thead></thead><tbody></tbody></table></div>
-  <div class="dhead" style="margin-top:6px">ข้อ 5 ผู้ต้องขังได้รับบริการทันตกรรม มีหน่วยเดียวคือเรือนจำ ไม่แยกรายอำเภอ จึงอยู่ในกราฟด้านบน</div>
-
   <footer>แหล่งข้อมูล: ระบบ HDC กระทรวงสาธารณสุข จ.มุกดาหาร · ทุกสังกัด · ดึงสดทุกครั้งที่เปิด · ข้อ 4.1 เทียบเป้ารายอำเภอที่จังหวัดจัดสรรตามประชากร (รวม 152,850 ครั้ง) · ข้อ 5 ใช้รายงานอัตราการใช้บริการทันตกรรม หน่วย 22799 สถานพยาบาลเรือนจำจังหวัดมุกดาหาร · ข้อ 7 แสดงเฉพาะกลุ่มเป้าหมาย เพราะผลการดูแลบันทึกใน DMS Care Tools ยังไม่มีรายงานใน HDC</footer>
 </div>
 
@@ -172,7 +168,7 @@ async function loadAll(){
     Promise.allSettled(IND.map(i=>i.prevYear?Promise.resolve(null):loadInd(i,year-1)))]);
   const ok=r=>r.status==="fulfilled"?r.value:null;
   const data=IND.map((ind,i)=>({ind,d:ok(cur[i]),q:ok(prev[i])}));
-  renderOverview(data,year); renderCards(data,year); renderTable(data);
+  renderOverview(data,year); renderCards(data,year);
   const failed=data.filter(x=>!x.d).map(x=>x.ind.no);
   if(failed.length){ err.style.display='block'; err.textContent='ดึงข้อมูลไม่สำเร็จ: ข้อ '+failed.join(', ')+' — กด "อัพเดทข้อมูล" อีกครั้ง'; }
   const n=new Date();
@@ -227,15 +223,6 @@ function renderCards(data,year){
           <div class="dbar"><div class="df" style="width:${(r.p||0)/dmax*100}%;background:${k?'#7cc69b':'#eda49c'}"></div><div class="dt" style="left:${ind.target/dmax*100}%"></div></div>
           <div class="dv"><span class="${vis?'vc':'cnt'}">${fmt(r.A)}${vis?' / ':'/'}${fmt(r.B)}${vis?' =':''}</span> <span class="pct" style="color:${k?'#0f7a3d':'#c0392b'}">${f2(r.p)}</span></div></div>`; }).join('');
   });
-}
-function renderTable(data){
-  const X=data.filter(x=>!x.ind.single), base=X.find(x=>x.d&&x.d.rows.length);
-  document.querySelector('#cmp thead').innerHTML='<tr><th style="text-align:left">อำเภอ</th>'+X.map(({ind})=>`<th>${ind.no} ${ind.short}<br><span class="t">${ind.kind==="pct"?'เป้า '+ind.target+'%':'หน่วย: '+ind.unit}</span></th>`).join('')+'</tr>';
-  const cell=({ind,d},r)=>{ if(!d||d.empty||!r) return '<td class="na">–</td>';
-    if(ind.kind!=="pct") return `<td><span class="pc">${fmt(r.A)}</span></td>`;
-    const k=r.p!=null&&r.p>=ind.target; return `<td title="${fmt(r.A)}/${fmt(r.B)}"><span class="pc" style="color:${k?'#0f7a3d':'#c0392b'}">${f2(r.p)}</span><div class="cellbar"><i style="width:${Math.min(100,(r.p||0)/Math.max(ind.target,r.p||0)*100)}%;background:${k?'#7cc69b':'#eda49c'}"></i></div></td>`; };
-  document.querySelector('#cmp tbody').innerHTML=!base?'':'<tr class="dist"><td>รวมจังหวัด</td>'+X.map(x=>cell(x,x.d).replace('<td','<td style="text-align:center"')).join('')+'</tr>'
-    +base.d.rows.map(b=>`<tr><td class="name">${b.name}</td>`+X.map(x=>cell(x,x.d&&x.d.rows.find(r=>r.name===b.name))).join('')+'</tr>').join('');
 }
 buildYearOptions();
 document.getElementById('year').addEventListener('change', loadAll);
