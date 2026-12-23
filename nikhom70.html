@@ -48,7 +48,7 @@ table.cmp th.gp { background:#24583e; } table.cmp th.go { background:#2F6EA5; }
 table.cmp th.sub-o { background:#3d7db6; }
 .pacelab { position:absolute; transform:translateX(-50%); color:#C2621B; font-weight:600; white-space:nowrap; }
 .row2 { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:12px; margin-top:12px; }
-.tile { background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:12px 16px; border-left:6px solid #2F6EA5; }
+.tile { background:#fff; border:1px solid #e3e8ee; border-radius:14px; padding:12px 18px; }
 .tile .t { font-size:14px; font-weight:600; }
 .tile .n { font-size:28px; font-weight:700; line-height:1.3; }
 .tile .d { font-size:12.5px; color:#52606d; }
@@ -81,25 +81,41 @@ table.cmp td.na { color:#c4ccd4; }
 .cellbar{ height:5px; border-radius:3px; margin-top:3px; background:#eef1f4; overflow:hidden; }
 .cellbar i{ display:block; height:100%; }
 
-/* การ์ดตัวชี้วัด 10 ข้อ เห็นพร้อมกันหน้าแรก */
-.kgrid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
-.kc { background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:9px 12px 10px; display:flex; flex-direction:column; min-width:0; }
-.kc .tag { font-size:11px; font-weight:600; color:#fff; border-radius:6px; padding:1px 8px; align-self:flex-start; }
-.kc .tag.p { background:#2e6f4e; } .kc .tag.o { background:#2F6EA5; }
-.kc .nm { font-size:13.5px; font-weight:600; line-height:1.3; margin:5px 0 2px; min-height:35px; }
-.kc .vl { font-size:26px; font-weight:700; line-height:1.15; }
-.kc .vl small { font-size:13px; }
-.kc .sb { font-size:11.5px; color:#52606d; }
-.kc .who { color:#4A3680; font-weight:600; }
-.kc .kb { height:12px; background:#eef1f4; border-radius:6px; position:relative; margin:7px 0 4px; }
-.kc .kb i { position:absolute; left:0; top:0; bottom:0; border-radius:6px; }
-.kc .kb .pc2 { position:absolute; top:-4px; bottom:-4px; border-left:2px dashed #C2621B; }
-.kc .ft { display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin-top:auto; }
-.kc .ft b { font-size:15px; } .kc .ft span { font-size:11px; color:#1565c0; white-space:nowrap; }
-.klegend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:#52606d; margin:4px 0 8px; }
-.klegend .sw { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px; }
-@media (max-width:1000px){ .kgrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (max-width:640px){ .kgrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .kc .vl{font-size:21px} .kc{padding:8px 9px} }
+/* กระดานตัวชี้วัด 10 ข้อ: แท่งแนวตั้ง + เส้น "ควรได้ตามเวลา" ลากผ่านทุกแท่ง */
+.board { background:#fff; border:1px solid #e3e8ee; border-radius:14px; padding:18px 22px 14px; }
+.blegend { font-size:12.5px; color:#52606d; margin-bottom:14px; }
+.blegend em { font-style:normal; color:#C2621B; font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); column-gap:16px; }
+.col { display:flex; flex-direction:column; min-width:0; }
+.col .val { font-size:20px; font-weight:700; text-align:center; line-height:1.2; white-space:nowrap; color:#1f2933; }
+.col .val small { font-size:12px; font-weight:600; }
+.col .track { position:relative; height:190px; background:#f1f3f5; border-radius:8px 8px 0 0; margin-top:6px; }
+.col .track i { position:absolute; left:0; right:0; bottom:0; height:var(--p); border-radius:8px 8px 0 0; background:#1E7F7A; }
+.col.low .track i { background:#C0392B; }
+.col .track b { position:absolute; left:-9px; right:-9px; bottom:var(--pace); border-top:2px dashed #C2621B; }
+.col .of { font-size:12px; color:#52606d; text-align:center; margin-top:6px; }
+.col .of strong { font-size:14px; color:#1E7F7A; }
+.col.low .of strong { color:#C0392B; }
+.col .nm { font-size:13px; font-weight:600; text-align:center; line-height:1.3; margin-top:2px; }
+.col .who { font-size:11.5px; color:#4A3680; text-align:center; }
+.groups { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); column-gap:16px; margin-top:10px; }
+.groups span { font-size:12.5px; font-weight:600; color:#2e6f4e; border-top:2px solid #2e6f4e; padding-top:4px; text-align:center; }
+.groups span.o { color:#2F6EA5; border-color:#2F6EA5; }
+.col.nd .track i { display:none; }
+@media (max-width:760px){
+  .board { padding:14px; }
+  .cols { grid-template-columns:1fr; row-gap:12px; }
+  .col { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:10px; }
+  .col .val { order:2; grid-column:2; grid-row:1; font-size:18px; }
+  .col .nm { grid-column:1; grid-row:1; text-align:left; align-self:center; }
+  .col .track { grid-column:1/-1; height:12px; border-radius:6px; margin-top:4px; }
+  .col .track i { top:0; right:auto; height:auto; width:var(--p); border-radius:6px; }
+  .col .track b { top:-4px; bottom:-4px; left:var(--pace); right:auto; border-top:none; border-left:2px dashed #C2621B; }
+  .col .of { grid-column:1; text-align:left; margin-top:2px; }
+  .col .who { grid-column:2; text-align:right; align-self:end; }
+  .groups { display:none; }
+  .col.g1 { border-top:2px solid #2F6EA5; padding-top:10px; }
+}
 footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
 @media (max-width:860px){
   .prog { grid-template-columns:minmax(0,1fr) auto; }
@@ -114,7 +130,7 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
 <body>
 <div class="wrap">
   <h1>KPI 2570 อำเภอนิคมคำสร้อย — ทันตสาธารณสุข</h1>
-  <div class="sub">โรงพยาบาลนิคมคำสร้อยและเครือข่าย รพ.สต. 10 แห่ง · รวมตัวชี้วัดจังหวัด (Service Plan) และตัวชี้วัด อบจ. (รพ.สต. ถ่ายโอน) ไว้ในหน้าเดียว</div>
+  <div class="sub">โรงพยาบาลนิคมคำสร้อยและ รพ.สต. 10 แห่ง ข้อมูลสดจาก HDC</div>
 
   <div class="toolbar">
     <label>ปีงบประมาณ <select id="year"></select></label>
@@ -123,16 +139,16 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
   </div>
   <div class="err" id="err"></div>
 
-  <h2 style="margin-top:14px">1. ตัวชี้วัด 10 ข้อที่ รพ.นิคมคำสร้อยต้องติดตาม — ภาพรวมอำเภอ</h2>
-  <div class="klegend" id="klegend"></div>
-  <div class="kgrid" id="prog"></div>
+  <h2 style="margin-top:14px">ตัวชี้วัด 10 ข้อที่ต้องติดตาม</h2>
+  <div class="board"><div class="blegend" id="klegend"></div><div class="cols" id="prog"></div>
+    <div class="groups"><span style="grid-column:1/5">ตัวชี้วัดจังหวัด (Service Plan ทุกสังกัด)</span><span class="o" style="grid-column:5/11">ตัวชี้วัด อบจ. (รพ.สต. ถ่ายโอน 10 แห่ง)</span></div></div>
   <div class="row2" id="row2"></div>
 
-  <h2>2. ครั้งบริการทันตกรรมรายเดือน (จังหวัด ข้อ 4.1)</h2>
+  <h2>ครั้งบริการทันตกรรมรายเดือน</h2>
   <div class="hint" id="visithint"></div>
   <div class="chartbox"><canvas id="visitChart"></canvas></div>
 
-  <h2>3. ตัวชี้วัด อบจ. แยกราย รพ.สต.</h2>
+  <h2>ตัวชี้วัด อบจ. แยกราย รพ.สต.</h2>
   <div class="hint" id="h3">ตัวเลขใหญ่ = ร้อยละผลงาน · ตัวเลขเล็ก = ผลงาน / กลุ่มเป้าหมาย (คน)</div>
   <div class="tablewrap"><table class="cmp" id="unitTable"></table></div>
 
@@ -242,29 +258,26 @@ async function loadAll(){
   btn.disabled=false;
 }
 
-function kCard(grp, no, name, det, who, d, q, kind, target, year){
-  const tag = `<span class="tag ${grp}">${grp==='p'?'จังหวัด':'อบจ.'} ข้อ ${no}</span>`;
-  const head = tag + `<div class="nm">${name}</div>`;
-  if(!d || d.empty) return `<div class="kc">${head}<div class="vl nodata">–</div><div class="sb">${d?'ยังไม่มีข้อมูล':'ดึงไม่สำเร็จ'}</div></div>`;
-  const ofT = kind==="visit" ? d.p : d.p/target*100, col = ofT >= PACE ? '#1E7F7A' : '#B4432E';
+const SHORT = { visit:"ครั้งบริการ", dm:"เบาหวานตรวจช่องปาก", ex612:"เด็ก 6–12 ปี ตรวจช่องปาก", seal:"เคลือบหลุมร่องฟัน",
+  util:"ใช้บริการทันตกรรม", f02:"ฟลูออไรด์ 0–2 ปี", f35:"ฟลูออไรด์ 3–5 ปี", eldex:"ผู้สูงอายุตรวจช่องปาก", f412:"ฟลูออไรด์ 4–12 ปี" };
+function kCol(key, no, name, who, d, q, kind, target, year, first){
+  const nm = `<div class="nm">${SHORT[key]||name}</div>`;
+  if(!d || d.empty) return `<div class="col nd${first?' g1':''}" style="--p:0%;--pace:${PACE}%"><div class="val nodata">–</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div><div class="of">${d?'ยังไม่มีข้อมูล':'ดึงไม่สำเร็จ'}</div>${nm}<div class="who">ข้อ ${no}</div></div>`;
+  const ofT = kind==="visit" ? d.p : d.p/target*100, low = ofT < PACE;
   const val = kind==="visit" ? `${fmt(d.A)}<small> ครั้ง</small>` : f2(d.p);
-  const pv = q && !q.empty ? `<span>ปี ${year-1}: ${kind==="visit"?fmt(q.A):f2(q.p)}</span>` : '';
-  return `<div class="kc" title="${det}">${head}<div class="vl" style="color:${col}">${val}</div>
-    <div class="sb">${det}${who?` · <span class="who">${who}</span>`:''}</div>
-    <div class="kb"><i style="width:${Math.max(3,Math.min(100,ofT))}%;background:${col}"></i>${PACE<100?`<div class="pc2" style="left:${PACE}%"></div>`:''}</div>
-    <div class="ft"><b style="color:${col}">${ofT.toFixed(0)}% <small style="font-weight:400;font-size:11px">ของเป้า</small></b>${pv}</div></div>`;
+  const tip = `${name}\nผลงาน ${kind==='visit'?fmt(d.A)+' ครั้ง':fmt(d.A)+' จาก '+fmt(d.B)+' คน'}\nเป้า ${kind==='visit'?fmt(VISIT_TARGET)+' ครั้ง':target+'%'}`+(q&&!q.empty?`\nปี ${year-1}: ${kind==='visit'?fmt(q.A)+' ครั้ง':f2(q.p)}`:'');
+  return `<div class="col${low?' low':''}${first?' g1':''}" title="${tip}" style="--p:${Math.max(1.5,Math.min(100,ofT))}%;--pace:${PACE}%">
+    <div class="val">${val}</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div>
+    <div class="of"><strong>${ofT.toFixed(0)}%</strong> ของเป้า ${kind==='visit'?fmt(VISIT_TARGET):target+'%'}</div>${nm}
+    <div class="who">ข้อ ${no}${who?' · '+who:''}</div></div>`;
 }
 function renderProg(data, pcu, year){
   let h = '';
-  data.filter(x=>x.ind.kind==="pct"||x.ind.kind==="visit").forEach(({ind,d,q})=>{
-    const det = ind.kind==="visit" ? `เป้า ${fmt(VISIT_TARGET)} ครั้ง` : `เป้า ${ind.target}%`;
-    h += kCard('p', ind.no, ind.name, det, ind.who, d, q, ind.kind, ind.target, year);
-  });
-  pcu.forEach(({ind,d,q})=>{ h += kCard('o', ind.no, ind.name, `รพ.สต. 10 แห่ง · เป้า ${ind.target}%`, '', d, q, 'pct', ind.target, year); });
+  data.filter(x=>x.ind.kind==="pct"||x.ind.kind==="visit").forEach(({ind,d,q})=>{ h += kCol(ind.key, ind.no, ind.name, ind.who, d, q, ind.kind, ind.target, year, false); });
+  pcu.forEach(({ind,d,q},k)=>{ h += kCol(ind.key, ind.no, ind.name, '', d, q, 'pct', ind.target, year, k===0); });
   document.getElementById('prog').innerHTML = h;
-  document.getElementById('klegend').innerHTML = `<span><i class="sw" style="background:#2e6f4e"></i>จังหวัด = Service Plan ทุกสังกัด</span><span><i class="sw" style="background:#2F6EA5"></i>อบจ. = รพ.สต. ถ่ายโอน</span>`
-    + `<span>แท่ง = ได้กี่ % ของเป้าทั้งปี</span>`+(PACE<100?`<span style="color:#C2621B">เส้นประ = ควรได้ตามเวลา ${PACE.toFixed(0)}%</span>`:'')
-    + `<span><b style="color:#1E7F7A">เขียว</b> = ถึงเส้นประ · <b style="color:#B4432E">แดง</b> = ยังไม่ถึง</span>`;
+  document.getElementById('klegend').innerHTML = `ความสูงของแท่ง = ได้กี่ % ของเป้าทั้งปี`
+    + (PACE<100?`  ·  <em>เส้นประ = ควรได้ตามเวลาที่ผ่านไป ${PACE.toFixed(0)}%</em>  ·  แท่งสีแดง = ยังไม่ถึงเส้นประ`:'');
 }
 
 function renderRow2(data, year){
@@ -273,14 +286,14 @@ function renderRow2(data, year){
   let h = '';
   if(e.d && !e.d.empty){
     const B=e.d.A, r=v=>fmt(Math.round(B*v));
-    h += `<div class="tile" style="border-left-color:#4A3680"><div class="t">จังหวัด ข้อ 7 ผู้สูงอายุเสี่ยงช่องปาก · <span class="who">${e.ind.who}</span></div>
+    h += `<div class="tile"><div class="t">จังหวัด ข้อ 7 ผู้สูงอายุเสี่ยงช่องปาก · <span class="who">${e.ind.who}</span></div>
       <div class="n" style="color:#4A3680">${fmt(B)} คน</div>
       <div class="d">กลุ่มเสี่ยงจากคัดกรอง 9 ด้าน ปี ${year-1} (คัดกรอง ${fmt(e.d.S)} คน) · ต้องดูแล 70% = <b>${r(.7)} คน</b></div>
       <div class="steps"><span>มี.ค. 20% · ${r(.2)}</span><span>มิ.ย. 40% · ${r(.4)}</span><span>ก.ย. 70% · ${r(.7)}</span></div>
       <div class="d" style="margin-top:4px">ผลการดูแล: ยังไม่มีรายงานใน HDC</div></div>`;
   } else h += `<div class="tile"><div class="t">ข้อ 7 ผู้สูงอายุเสี่ยงช่องปาก</div><div class="n nodata">–</div></div>`;
   if(dn.d){
-    h += `<div class="tile" style="border-left-color:#2F6EA5"><div class="t">จังหวัด ข้อ 6 ฟันเทียมถอดได้ทั้งปาก/เกือบทั้งปาก</div>
+    h += `<div class="tile"><div class="t">จังหวัด ข้อ 6 ฟันเทียมถอดได้ทั้งปาก/เกือบทั้งปาก</div>
       <div class="n" style="color:#2F6EA5">${fmt(dn.d.A)} ราย</div>
       <div class="d">ก่อนวัยสูงอายุและผู้สูงอายุ · ยังไม่มีเป้าหมาย${dn.q?` · ปี ${year-1} ทั้งปี ${fmt(dn.q.A)} ราย`:''}</div></div>`;
   } else h += `<div class="tile"><div class="t">ข้อ 6 ฟันเทียม</div><div class="n nodata">–</div></div>`;
