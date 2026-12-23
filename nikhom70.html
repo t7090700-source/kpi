@@ -65,7 +65,7 @@ table.cmp th.sub-o { background:#3d7db6; }
 
 /* ตาราง */
 .tablewrap { overflow-x:auto; background:#fff; border:1px solid #e3e8ee; border-radius:12px; }
-table.cmp { border-collapse:collapse; width:100%; font-size:12.5px; min-width:1240px; }
+table.cmp { border-collapse:collapse; width:100%; font-size:13px; min-width:980px; }
 table.cmp th, table.cmp td { padding:6px 5px !important; }
 table.cmp td.owner, table.cmp td.name { font-size:12px; }
 table.cmp th, table.cmp td { border-bottom:1px solid #eef1f4; padding:7px 9px; text-align:center; }
@@ -112,7 +112,7 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
   <div class="hint" id="visithint"></div>
   <div class="chartbox"><canvas id="visitChart"></canvas></div>
 
-  <h2>3. แยกรายหน่วยบริการ — ตัวชี้วัดจังหวัดและ อบจ.</h2>
+  <h2>3. ตัวชี้วัด อบจ. แยกราย รพ.สต.</h2>
   <div class="hint" id="h3">ตัวเลขใหญ่ = ร้อยละผลงาน · ตัวเลขเล็ก = ผลงาน / กลุ่มเป้าหมาย (คน)</div>
   <div class="tablewrap"><table class="cmp" id="unitTable"></table></div>
 
@@ -212,9 +212,9 @@ async function loadAll(){
   ]);
   const data = SP.map((ind,i)=>({ ind, d:ok(cur[i]), q:ok(prev[i]) }));
   const pcu = PCU_IND.map((ind,i)=>({ ind, d:ok(pc[i]), q:ok(pp[i]) }));
-  renderProg(data, pcu, year); renderRow2(data, year); renderVisit(data, year); renderUnits(data, pcu);
+  renderProg(data, pcu, year); renderRow2(data, year); renderVisit(data, year); renderUnits(pcu);
   const leg = PACE<100 ? ` · สีเขียว = ได้ตามเวลาที่ผ่านไป (${PACE.toFixed(0)}% ของเป้าทั้งปี) / สีแดง = ยังไม่ถึง · ✓ = ถึงเป้าทั้งปีแล้ว` : ' · สีเขียว = ถึงเป้า / สีแดง = ต่ำกว่าเป้า';
-  document.getElementById('h3').textContent='ตัวเลขใหญ่ = ร้อยละผลงาน · ตัวเลขเล็ก = ผลงาน / กลุ่มเป้าหมาย (คน)'+leg+' · ผู้รับผิดชอบและ ทพ.พี่เลี้ยง ตามรายชื่อ กสพ. ครั้งที่ 1/2570';
+  document.getElementById('h3').textContent='ตัวเลขใหญ่ = ร้อยละผลงาน · ตัวเลขเล็ก = ผลงาน / กลุ่มเป้าหมาย (คน)'+leg+' · เรียงตาม รพ.สต. ที่มีทันตบุคลากรก่อน · ผู้รับผิดชอบและ ทพ.พี่เลี้ยง ตามรายชื่อ กสพ. ครั้งที่ 1/2570';
   const failed = data.filter(x=>!x.d).map(x=>"จังหวัด ข้อ "+x.ind.no).concat(pcu.filter(x=>!x.d).map(x=>"อบจ. ข้อ "+x.ind.no));
   if(failed.length){ err.style.display='block'; err.textContent='ดึงข้อมูลไม่สำเร็จ: '+failed.join(', ')+' — กด "อัพเดทข้อมูล" อีกครั้ง'; }
   const n=new Date();
@@ -274,24 +274,22 @@ function renderVisit(data, year){
   const v = data.find(x=>x.ind.key==="visit");
   if(visitChart) visitChart.destroy();
   if(!v.d){ document.getElementById('visithint').textContent='ดึงข้อมูลไม่สำเร็จ'; return; }
-  const U = Object.values(v.d.units);
-  const hosp = FY_MONTHS.map((m,i)=>U.filter(u=>u.code===HOSP).reduce((s,u)=>s+u.months[i],0));
-  const pcu = FY_MONTHS.map((m,i)=>U.filter(u=>u.code!==HOSP).reduce((s,u)=>s+u.months[i],0));
-  const last = Math.max(...FY_MONTHS.map((m,i)=>hosp[i]+pcu[i]>0?i:-1));
-  const n = Math.max(last+1, 6), avg = VISIT_TARGET/12;
-  const hA = hosp.reduce((a,b)=>a+b,0), pA = pcu.reduce((a,b)=>a+b,0);
-  document.getElementById('visithint').innerHTML = `รวม ${fmt(hA+pA)} ครั้ง (รพ.นิคมคำสร้อย ${fmt(hA)} · รพ.สต. ${fmt(pA)}) · เส้นประ = เฉลี่ยที่ควรได้เดือนละ ${fmt(Math.round(avg))} ครั้ง · เดือนล่าสุดอาจยังบันทึกไม่ครบ`;
+  const mon = d => FY_MONTHS.map((m,i)=>Object.values(d.units).reduce((s,u)=>s+u.months[i],0));
+  const cur = mon(v.d), prv = v.q ? mon(v.q) : null;
+  const last = Math.max(...cur.map((x,i)=>x>0?i:-1));
+  const avg = Math.round(VISIT_TARGET/12);
+  const curShow = cur.map((x,i)=>i<=last?x:null);
+  document.getElementById('visithint').innerHTML = `รวม ${fmt(v.d.A)} ครั้ง · เส้นประสีส้ม = เฉลี่ยที่ควรได้เดือนละ ${fmt(avg)} ครั้ง (เป้า ${fmt(VISIT_TARGET)} ÷ 12) · เส้นสีฟ้า = ปี ${year-1} ไว้เทียบแนวโน้ม · เดือนล่าสุดอาจยังบันทึกไม่ครบ`;
   Chart.defaults.font.family = '"Prompt", sans-serif';
-  const lab = { id:'lab', afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textAlign='center'; x.font='600 12px Prompt,sans-serif'; x.fillStyle='#1f2933';
-    const m0=c.getDatasetMeta(0), m1=c.getDatasetMeta(1);
-    m1.data.forEach((b,k)=>{ const t=(c.data.datasets[0].data[k]||0)+(c.data.datasets[1].data[k]||0); if(t>0) x.fillText(fmt(t), b.x, Math.min(b.y,m0.data[k].y)-5); }); x.restore(); } };
-  visitChart = new Chart(document.getElementById('visitChart'), { type:'bar',
-    data:{ labels:FY_LABEL.slice(0,n), datasets:[
-      { label:'รพ.นิคมคำสร้อย', data:hosp.slice(0,n), backgroundColor:'#4A3680', stack:'s', borderRadius:4 },
-      { label:'รพ.สต. 10 แห่ง', data:pcu.slice(0,n), backgroundColor:'#9C8BC9', stack:'s', borderRadius:4 },
-      { type:'line', label:'ควรได้เฉลี่ยต่อเดือน', data:FY_LABEL.slice(0,n).map(()=>Math.round(avg)), borderColor:'#C2621B', borderDash:[6,4], borderWidth:2, pointRadius:0 } ]},
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'top'} },
-      scales:{ x:{stacked:true}, y:{stacked:true, beginAtZero:true, suggestedMax:avg*1.3, title:{display:true,text:'ครั้ง'}} } }, plugins:[lab] });
+  const lab = { id:'lab', afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textAlign='center'; x.font='600 13px Prompt,sans-serif'; x.fillStyle='#4A3680';
+    c.getDatasetMeta(0).data.forEach((pt,k)=>{ const val=c.data.datasets[0].data[k]; if(val!=null) x.fillText(fmt(val), pt.x, pt.y-12); }); x.restore(); } };
+  const ds = [
+    { label:'ปี '+year, data:curShow, borderColor:'#4A3680', backgroundColor:'rgba(74,54,128,.10)', fill:true, borderWidth:3, pointRadius:5, pointBackgroundColor:'#4A3680', tension:.3 },
+    { label:'ควรได้เฉลี่ยต่อเดือน', data:FY_LABEL.map(()=>avg), borderColor:'#C2621B', borderDash:[6,4], borderWidth:2, pointRadius:0, fill:false } ];
+  if(prv && prv.some(x=>x>0)) ds.push({ label:'ปี '+(year-1), data:prv, borderColor:'#7fb3e0', borderWidth:2, pointRadius:3, pointBackgroundColor:'#7fb3e0', tension:.3, fill:false });
+  visitChart = new Chart(document.getElementById('visitChart'), { type:'line', data:{ labels:FY_LABEL, datasets:ds },
+    options:{ responsive:true, maintainAspectRatio:false, layout:{padding:{top:18}}, plugins:{ legend:{position:'top'}, tooltip:{callbacks:{label:i=>i.dataset.label+': '+(i.raw==null?'–':fmt(i.raw)+' ครั้ง')}} },
+      scales:{ y:{ beginAtZero:true, title:{display:true,text:'ครั้ง'} } } }, plugins:[lab] });
 }
 
 // สี: เขียว = ได้ตามเวลาที่ผ่านไป (เป้าทั้งปี × สัดส่วนเวลา) · ✓ = ถึงเป้าทั้งปีแล้ว
@@ -301,37 +299,23 @@ function pcCell(v, target){
   return `<td><span class="pc" style="color:${ok?'#0f7a3d':'#c0392b'}">${p.toFixed(2)}%${p>=target?' ✓':''}</span><span class="ab">${fmt(v.A)}/${fmt(v.B)}</span>
     <div class="cellbar"><i style="width:${w}%;background:${ok?'#7cc69b':'#eda49c'}"></i></div></td>`;
 }
-function renderUnits(data, pcu){
-  const g=k=>data.find(x=>x.ind.key===k);
-  const spCols=[g('ex612'),g('seal'),g('dm')], vis=g('visit'), eld=g('eld');
-  // อบจ. ข้อ 6 (Sealant) ซ้ำกับจังหวัด ข้อ 2.3 ในระดับ รพ.สต. จึงแสดงคอลัมน์เดียว
-  const pcCols = pcu.filter(x=>x.ind.key!=="seal");
-  const codes = new Set(); data.concat(pcu).forEach(x=>x.d&&Object.keys(x.d.units).forEach(c=>codes.add(c)));
-  const name = c => { for(const x of data.concat(pcu)){ if(x.d&&x.d.units[c]) return x.d.units[c].name; } return c; };
+function renderUnits(pcu){
+  const codes = new Set(); pcu.forEach(x=>x.d&&Object.keys(x.d.units).forEach(c=>codes.add(c)));
+  const name = c => { for(const x of pcu){ if(x.d&&x.d.units[c]) return x.d.units[c].name; } return c; };
   const u = (x,c) => x.d && x.d.units[c];
-  const pass = c => PCU_IND.reduce((s,ind,i)=>{ const v=u(pcu[i],c); return s+(v&&v.B&&v.A/v.B*100>=ind.target*PACE/100?1:0); },0);
-  const order = [...codes].sort((a,b)=>a===HOSP?-1:b===HOSP?1:(PCU_OWNER[b]?1:0)-(PCU_OWNER[a]?1:0)||pass(b)-pass(a));
-  let h = `<tr><th rowspan="2" style="text-align:left">หน่วยบริการ</th><th rowspan="2" style="text-align:left">ผู้รับผิดชอบ</th><th rowspan="2" style="text-align:left">ทพ.พี่เลี้ยง</th>
-    <th class="gp" colspan="5">ตัวชี้วัดจังหวัด (Service Plan)</th><th class="go" colspan="${pcCols.length+1}">ตัวชี้วัด อบจ. (รพ.สต. ถ่ายโอน)</th></tr><tr>`
-    + spCols.map(x=>`<th>ข้อ ${x.ind.no}<br><span class="t">${x.ind.name}${x.ind.key==='seal'?' (= อบจ. ข้อ 6)':''}<br>เป้า ${x.ind.target}%</span></th>`).join('')
-    + `<th>ข้อ 4.1<br><span class="t">ครั้งบริการ</span></th><th>ข้อ 7<br><span class="t">กลุ่มเสี่ยง / ต้องดูแล 70%</span></th>`
-    + pcCols.map(x=>`<th class="sub-o">ข้อ ${x.ind.no}<br><span class="t" style="color:#dbe8f5">${x.ind.short}<br>เป้า ${x.ind.target}%</span></th>`).join('')
-    + `<th class="sub-o">ได้ตามเวลา<br><span class="t" style="color:#dbe8f5">อบจ. ${PCU_IND.length} ข้อ</span></th></tr>`;
-  order.forEach(c=>{ const o=PCU_OWNER[c]||{}, isH=c===HOSP;
-    h += `<tr class="${isH?'hosp':''}"><td class="name">${name(c)} <span style="color:#8a95a1;font-size:11px">(${c})</span></td>`
-      + `<td class="owner">${isH?'กลุ่มงานทันตกรรม':(o.owner||'—')}</td><td class="owner">${o.mentor||'—'}</td>`
-      + spCols.map(x=>pcCell(u(x,c),x.ind.target)).join('')
-      + `<td>${u(vis,c)?fmt(u(vis,c).A):'–'}</td><td>${u(eld,c)?fmt(u(eld,c).A)+' / <b>'+fmt(Math.round(u(eld,c).A*.7))+'</b>':'–'}</td>`
-      + pcCols.map(x=>isH?'<td class="na">ไม่นับ</td>':pcCell(u(x,c),x.ind.target)).join('')
-      + `<td>${isH?'<span class="na">–</span>':'<b>'+pass(c)+'/'+PCU_IND.length+'</b>'}</td></tr>`;
+  const N = PCU_IND.length;
+  const pass = c => pcu.reduce((s,x)=>{ const v=u(x,c); return s+(v&&v.B&&v.A/v.B*100>=x.ind.target*PACE/100?1:0); },0);
+  const order = [...codes].sort((a,b)=>(PCU_OWNER[b]?1:0)-(PCU_OWNER[a]?1:0)||pass(b)-pass(a));
+  let h = `<tr><th style="text-align:left">รพ.สต.</th><th style="text-align:left">ผู้รับผิดชอบ</th><th style="text-align:left">ทพ.พี่เลี้ยง</th>`
+    + pcu.map(x=>`<th title="${x.ind.name}">ข้อ ${x.ind.no}<br><span class="t">${x.ind.short}<br>เป้า ${x.ind.target}%</span></th>`).join('')
+    + `<th>ได้ตาม<br>เวลา</th></tr>`;
+  order.forEach(c=>{ const o=PCU_OWNER[c]||{};
+    h += `<tr><td class="name">${name(c)} <span style="color:#8a95a1;font-size:11px">(${c})</span></td><td class="owner">${o.owner||'—'}</td><td class="owner">${o.mentor||'—'}</td>`
+      + pcu.map(x=>pcCell(u(x,c),x.ind.target)).join('') + `<td><b>${pass(c)}/${N}</b></td></tr>`;
   });
   const tp = pcu.reduce((s,x)=>s+(x.d&&!x.d.empty&&x.d.p>=x.ind.target*PACE/100?1:0),0);
-  h += `<tr class="total"><td class="name" colspan="3">รวมอำเภอนิคมคำสร้อย</td>`
-    + spCols.map(x=>x.d&&!x.d.empty?pcCell(x.d,x.ind.target):'<td class="na">–</td>').join('')
-    + `<td>${vis.d?fmt(vis.d.A):'–'}<span class="ab">เป้า ${fmt(VISIT_TARGET)}</span></td>`
-    + `<td>${eld.d?fmt(eld.d.A)+' / '+fmt(Math.round(eld.d.A*.7)):'–'}</td>`
-    + pcCols.map(x=>x.d&&!x.d.empty?pcCell(x.d,x.ind.target):'<td class="na">–</td>').join('')
-    + `<td>${tp}/${PCU_IND.length}</td></tr>`;
+  h += `<tr class="total"><td class="name" colspan="3">รวม รพ.สต. อำเภอนิคมคำสร้อย (${order.length} แห่ง)</td>`
+    + pcu.map(x=>x.d&&!x.d.empty?pcCell(x.d,x.ind.target):'<td class="na">–</td>').join('') + `<td>${tp}/${N}</td></tr>`;
   document.getElementById('unitTable').innerHTML = h;
 }
 
