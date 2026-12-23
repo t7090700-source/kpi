@@ -72,6 +72,39 @@ table.cmp td.na { color:#c4ccd4; }
 .err{ background:#fdeceb; border:1px solid #f3c1bd; color:#9b2c25; padding:12px 14px; border-radius:10px; margin:12px 0; font-size:13.5px; display:none; }
 .note{ background:#fff8e1; border:1px solid #f5e0a3; color:#7a5a00; padding:10px 14px; border-radius:10px; margin:12px 0; font-size:13px; display:none; }
 footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
+
+/* กระดานแท่งแนวตั้ง + เส้น "ควรได้ตามเวลา" (แบบเดียวกับ nikhom70) */
+.board { background:#fff; border:1px solid #e3e8ee; border-radius:14px; padding:14px 20px 12px; min-width:0; }
+.blegend { font-size:12.5px; color:#52606d; margin-bottom:12px; }
+.blegend em { font-style:normal; color:#C2621B; font-weight:600; }
+.bcols { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); column-gap:20px; }
+.bcol { display:flex; flex-direction:column; min-width:0; }
+.bcol .val { font-size:20px; font-weight:700; text-align:center; line-height:1.2; white-space:nowrap; color:#1f2933; }
+.bcol .val small { font-size:12px; font-weight:600; }
+.bcol.low .val { color:#C0392B; }
+.bcol .track { position:relative; height:170px; background:#f1f3f5; border-radius:8px 8px 0 0; margin-top:6px; }
+.bcol .track::after { content:""; position:absolute; left:0; right:0; top:0; border-top:2px solid #c9ced4; }
+.bcol .track i { position:absolute; left:0; right:0; bottom:0; height:var(--p); border-radius:8px 8px 0 0; background:#2e7d5b; }
+.bcol .track b { position:absolute; left:-11px; right:-11px; bottom:var(--pace); border-top:2px dashed #C2621B; }
+.bcol .of { font-size:12px; color:#52606d; text-align:center; margin-top:6px; }
+.bcol .lowtag { display:none; font-size:11px; color:#C0392B; font-weight:600; text-align:center; }
+.bcol.low .lowtag { display:block; }
+.bcol .nm { font-size:12.5px; font-weight:600; text-align:center; line-height:1.3; margin-top:2px; }
+.bcol .no { font-size:11.5px; color:#6b7785; text-align:center; }
+.drow .dbar .dp{position:absolute;top:-2px;bottom:-2px;border-left:2px dashed #C2621B}
+@media (max-width:760px){
+  .board { padding:12px; }
+  .bcols { grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:1fr; row-gap:12px; }
+  .bcol { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:10px; }
+  .bcol .val { grid-column:2; grid-row:1; font-size:18px; }
+  .bcol .nm { grid-column:1; grid-row:1; text-align:left; align-self:center; }
+  .bcol .track { grid-column:1/-1; height:12px; border-radius:6px; margin-top:4px; }
+  .bcol .track i { top:0; right:auto; height:auto; width:var(--p); border-radius:6px; }
+  .bcol .track b { top:-4px; bottom:-4px; left:var(--pace); right:auto; border-top:none; border-left:2px dashed #C2621B; }
+  .bcol .of { grid-column:1; text-align:left; margin-top:2px; }
+  .bcol .no { grid-column:2; text-align:right; align-self:end; }
+  .bcol .lowtag { grid-column:1/-1; text-align:left; }
+}
 </style>
 </head>
 <body>
@@ -89,17 +122,17 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
   <div class="note" id="note"></div>
 
   <div class="summary">
-    <div class="scard"><div class="big pass" id="s-pass">–</div><div class="lbl">ตัวชี้วัดผ่านเป้า (ระดับจังหวัด)</div></div>
-    <div class="scard"><div class="big fail" id="s-fail">–</div><div class="lbl">ต่ำกว่าเป้า</div></div>
+    <div class="scard"><div class="big pass" id="s-pass">–</div><div class="lbl" id="l-pass">ตัวชี้วัดได้ตามเวลา (ระดับจังหวัด)</div></div>
+    <div class="scard"><div class="big fail" id="s-fail">–</div><div class="lbl" id="l-fail">ยังไม่ถึงตามเวลา</div></div>
     <div class="scard"><div class="big nodata" id="s-nd">–</div><div class="lbl">ยังไม่มีข้อมูลใน HDC</div></div>
     <div class="scard"><div class="big" id="s-fac">–</div><div class="lbl">รพ.สต. ที่ติดตาม</div></div>
   </div>
 
   <h2 style="margin:10px 0 6px">ภาพรวมจังหวัดเทียบเป้าหมายและปีก่อน</h2>
-  <div class="chartbox"><canvas id="chart"></canvas></div>
+  <div class="board"><div class="blegend" id="blegend"></div><div class="bcols" id="board"></div></div>
 
   <h2 style="margin:14px 0 0">ผลงานรายอำเภอ (เรียงตามผลงาน)</h2>
-  <div class="dhead" style="margin-bottom:6px">เส้นทึบ = เป้าหมายของตัวชี้วัดนั้น · สีเขียว = ผ่าน / สีแดง = ต่ำกว่าเป้า · แตะที่กราฟเพื่อดูจำนวนคน</div>
+  <div class="dhead" style="margin-bottom:6px">ขีดดำ = เป้าทั้งปี · <span style="color:#C2621B">ขีดประสีส้ม = ควรได้ตามเวลา</span> · สีเขียว = ถึงขีดส้มแล้ว / สีแดง = ยังไม่ถึง · แตะที่กราฟเพื่อดูจำนวนคน</div>
   <div class="cards" id="cards"></div>
 
   <h2>รายตัวชี้วัด รพ.สต. ที่มีทันตบุคลากร (พร้อม ทพ.พี่เลี้ยง)</h2>
@@ -172,6 +205,22 @@ const DISTRICTS = [
 const API = "https://api-hdc.moph.go.th/v1/reports/province/data/";
 const THAI_MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const N = INDICATORS.length;
+
+// ===== เส้น "ควรได้ตามเวลา": สัดส่วนของปีงบที่ผ่านไปแล้ว (ปีงบเริ่ม 1 ต.ค.) คำนวณใหม่ทุกครั้งที่เปิด =====
+let PACE = 100;
+function paceFor(fy){ const start=new Date(fy-543-1,9,1), end=new Date(fy-543,9,1), now=new Date();
+  if(now>=end) return 100; if(now<=start) return 0; return (now-start)/(end-start)*100; }
+function paceLegend(){ const d=new Date(), M=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+  return `ตัวเลขบนแท่ง = ผลงานตอนนี้ · ขอบบนของกรอบ = เป้าทั้งปี`
+    + (PACE<100?` · <em>เส้นประ = ควรได้ถึงตรงนี้ ณ วันที่ ${d.getDate()} ${M[d.getMonth()]} (ผ่านไป ${PACE.toFixed(0)}% ของปีงบ)</em> · ตัวเลขสีแดง = ยังไม่ถึงเส้นประ`:' · ตัวเลขสีแดง = ต่ำกว่าเป้า'); }
+// it = { name, no, valHtml, tgt (ข้อความเป้า), ofT (ได้กี่ % ของเป้า) | null, tip }
+function boardCol(it){
+  if(it.ofT==null) return `<div class="bcol" style="--p:0%;--pace:${PACE}%"><div class="val" style="color:#8a95a1">–</div><div class="track">${PACE<100?'<b></b>':''}</div><div class="of">${it.tgt}</div><div class="lowtag" style="display:block;color:#8a95a1">ยังไม่มีข้อมูล</div><div class="nm">${it.name}</div><div class="no">${it.no}</div></div>`;
+  const low = it.ofT < PACE;
+  return `<div class="bcol${low?' low':''}" title="${it.tip||''}" style="--p:${Math.max(1.5,Math.min(100,it.ofT))}%;--pace:${PACE}%">
+    <div class="val">${it.valHtml}</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div>
+    <div class="of">${it.tgt}</div><div class="lowtag">${PACE<100?'ยังไม่ถึงเส้นประ':'ต่ำกว่าเป้า'}</div><div class="nm">${it.name}</div><div class="no">${it.no}</div></div>`;
+}
 let chart=null, facilities={}, indData=[], indProvince=[], indPrev=[], curYear=0;
 
 function currentFY(){ const n=new Date(); let fy=n.getFullYear()+543; if(n.getMonth()+1>=10) fy+=1; return fy; }
@@ -197,7 +246,7 @@ function summarize(rows){
 async function loadAll(){
   const btn=document.getElementById('refresh'),stat=document.getElementById('status'),err=document.getElementById('err'),note=document.getElementById('note');
   btn.disabled=true; err.style.display='none'; note.style.display='none'; stat.textContent='กำลังดึงข้อมูลสด…';
-  curYear=+document.getElementById('year').value;
+  curYear=+document.getElementById('year').value; PACE=paceFor(curYear);
   try{
     facilities={}; indData=[]; indProvince=[]; indPrev=[];
     for(let i=0;i<N;i++){
@@ -226,22 +275,21 @@ async function loadAll(){
 }
 function renderOverview(){
   const has=indProvince.filter(v=>v!=null).length;
-  const pass=indProvince.filter((v,i)=>v!=null&&v>=INDICATORS[i].target).length;
+  const pass=indProvince.filter((v,i)=>v!=null&&v>=INDICATORS[i].target*PACE/100).length;
   document.getElementById('s-pass').textContent=pass;
   document.getElementById('s-fail').textContent=has-pass;
   document.getElementById('s-nd').textContent=N-has;
   document.getElementById('s-fac').textContent=DISTRICTS.reduce((a,d)=>a+d.facilities.length,0);
-  if(chart) chart.destroy();
-  Chart.defaults.font.family='"Prompt", sans-serif';
-  chart=new Chart(document.getElementById('chart'),{ type:'bar',
-    data:{ labels:INDICATORS.map(d=>d.clabel), datasets:[
-      {label:'ผลงาน '+curYear+' (%)', data:indProvince, backgroundColor:INDICATORS.map((d,i)=>indProvince[i]==null?'#c4ccd4':(indProvince[i]>=d.target?'#2e9e5b':'#e05a4d')), borderRadius:6},
-      {label:'เป้าหมาย (%)', data:INDICATORS.map(d=>d.target), backgroundColor:'#cfd8e0', borderRadius:6},
-      {label:'ผลงาน '+(curYear-1)+' (%)', data:indPrev, backgroundColor:'#9ec5e8', borderRadius:6}
-    ]},
-    options:{ responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{position:'top'}, tooltip:{callbacks:{ title:i=>INDICATORS[i[0].dataIndex].name, label:i=>i.dataset.label+': '+(i.raw==null?'ยังไม่มีข้อมูล':i.formattedValue+'%') }}},
-      scales:{ y:{beginAtZero:true, max:100, title:{display:true,text:'ร้อยละ'}}, x:{ticks:{font:{size:11},autoSkip:false}} } } });
+  if(PACE>=100){ document.getElementById('l-pass').textContent='ตัวชี้วัดผ่านเป้า (ระดับจังหวัด)'; document.getElementById('l-fail').textContent='ต่ำกว่าเป้า'; }
+  const SHORT=["ใช้บริการ ทันตกรรม","ฟลูออไรด์ 0–2 ปี","ฟลูออไรด์ 3–5 ปี","ผู้สูงอายุ ตรวจช่องปาก","ฟลูออไรด์ 4–12 ปี","เคลือบ หลุมร่องฟัน"];
+  document.getElementById('blegend').innerHTML=paceLegend();
+  document.getElementById('board').innerHTML=INDICATORS.map((ind,i)=>{
+    const v=indProvince[i], tgt='เป้า '+ind.target+'%';
+    if(v==null) return boardCol({name:SHORT[i],no:'ข้อ '+(i+1),tgt,ofT:null});
+    const d=indData[i], ofT=v/ind.target*100;
+    const tip=`${ind.name}\nผลงาน ${d.sumResult.toLocaleString()} จาก ${d.sumTarget.toLocaleString()} คน\n${tgt}\nได้ ${ofT.toFixed(0)}% ของเป้าทั้งปี`+(indPrev[i]!=null?`\nปี ${curYear-1}: ${fmt(indPrev[i])}`:'');
+    return boardCol({name:SHORT[i],no:'ข้อ '+(i+1),tgt,ofT,tip,valHtml:fmt(v)});
+  }).join('');
 }
 function renderDistrictCards(){
   const cards=document.getElementById('cards'); cards.innerHTML='';
@@ -256,40 +304,40 @@ function renderDistrictCards(){
         <div class="dhead">HDC ยังไม่มีข้อมูลปีงบ ${curYear}</div>`;
       cards.appendChild(el); return;
     }
-    const ok=d.total>=ind.target; const diff=(d.total-ind.target).toFixed(2);
+    const ok=d.total>=ind.target*PACE/100; const diff=(d.total-ind.target).toFixed(2);
     const dmax=Math.max(ind.target, ...d.dist.map(x=>x.pct), 1)*1.04; // เผื่อขอบขวาให้เห็นเส้นเป้า
-    const rows=[...d.dist].sort((a,b)=>b.pct-a.pct).map(x=>{ const dok=x.pct>=ind.target;
+    const rows=[...d.dist].sort((a,b)=>b.pct-a.pct).map(x=>{ const dok=x.pct>=ind.target*PACE/100;
       const cnt=`${x.result.toLocaleString()}/${x.target.toLocaleString()}`;
       return `<div class="drow" title="${x.name}: ผลงาน ${cnt} คน"><div class="dn">${x.name}</div>
-        <div class="dbar"><div class="df" style="width:${x.pct/dmax*100}%;background:${dok?'#7cc69b':'#eda49c'}"></div><div class="dt" style="left:${ind.target/dmax*100}%"></div></div>
+        <div class="dbar"><div class="df" style="width:${x.pct/dmax*100}%;background:${dok?'#7cc69b':'#eda49c'}"></div><div class="dt" style="left:${ind.target/dmax*100}%"></div>${PACE<100?`<div class="dp" style="left:${ind.target*PACE/100/dmax*100}%"></div>`:''}</div>
         <div class="dv"><span class="cnt">${cnt}</span> <span class="pct" style="color:${dok?'#0f7a3d':'#c0392b'}">${x.pct.toFixed(2)}%</span></div></div>`;
     }).join('');
     el.className='card '+(ok?'ok':'no');
     el.innerHTML=`<div class="name">${ind.short}</div>
       <div class="nums"><div class="val ${ok?'pass':'fail'}">${d.total.toFixed(2)}%</div>
         <div class="tgt">เป้า ${ind.target}%</div>${prevTxt}
-        <div class="diff ${ok?'pass':'fail'}">${ok?'ผ่านเป้า':'ต่ำกว่าเป้า'} ${diff>0?'+':''}${diff}</div>
+        <div class="diff ${ok?'pass':'fail'}">${d.total>=ind.target?'ผ่านเป้าแล้ว':(PACE<100?(ok?'ได้ตามเวลา':'ยังไม่ถึงตามเวลา'):'ต่ำกว่าเป้า')}</div>
         <div class="cnt">รวม ${d.sumResult.toLocaleString()}/${d.sumTarget.toLocaleString()} คน</div></div>${rows}`;
     cards.appendChild(el);
   });
 }
 function pcCell(v, target){
   if(!v) return '<td class="na">–</td>';
-  const ok=v.pct>=target; const w=Math.min(100, v.pct/Math.max(target,v.pct,1)*100);
+  const ok=v.pct>=target*PACE/100; const w=Math.min(100, v.pct/Math.max(target,v.pct,1)*100);
   return `<td title="ผลงาน ${v.result.toLocaleString()} / เป้า ${v.target.toLocaleString()}">
-    <span class="pc" style="color:${ok?'#0f7a3d':'#c0392b'}">${v.pct.toFixed(2)}%</span>
+    <span class="pc" style="color:${ok?'#0f7a3d':'#c0392b'}">${v.pct.toFixed(2)}%${v.pct>=target?' ✓':''}</span>
     <div class="cellbar"><i style="width:${w}%;background:${ok?'#7cc69b':'#eda49c'}"></i></div></td>`;
 }
 function renderTable(){
-  document.getElementById('indlegend').innerHTML='คอลัมน์ตัวชี้วัด: '+INDICATORS.map((d,i)=>`<b>${i+1}</b> เป้า ${d.target}%`).join(' · ')+' · ตัวเลข = ร้อยละผลงานสะสมปีงบ (เขียว=ผ่าน / แดง=ต่ำกว่าเป้า / – = ยังไม่มีข้อมูล)';
+  document.getElementById('indlegend').innerHTML='คอลัมน์ตัวชี้วัด: '+INDICATORS.map((d,i)=>`<b>${i+1}</b> เป้า ${d.target}%`).join(' · ')+' · ตัวเลข = ร้อยละผลงานสะสมปีงบ · '+(PACE<100?'เขียว = ได้ตามเวลา ('+PACE.toFixed(0)+'% ของเป้าทั้งปี) / แดง = ยังไม่ถึง · ✓ = ผ่านเป้าทั้งปีแล้ว':'เขียว = ผ่าน / แดง = ต่ำกว่าเป้า')+' · – = ยังไม่มีข้อมูล';
   const tb=document.getElementById('cmp').querySelector('tbody'); tb.innerHTML='';
   const htr=document.createElement('tr');
   htr.innerHTML='<th class="name" style="text-align:left">รพ.สต.</th><th style="text-align:left">ผู้รับผิดชอบ</th><th style="text-align:left">ทพ.พี่เลี้ยง</th>'
-    +INDICATORS.map((d,i)=>`<th title="${d.name}">${i+1}<br><span class="t">เป้า ${d.target}%</span></th>`).join('')+'<th>ผ่าน</th>';
+    +INDICATORS.map((d,i)=>`<th title="${d.name}">${i+1}<br><span class="t">เป้า ${d.target}%</span></th>`).join('')+'<th>'+(PACE<100?'ได้ตาม<br>เวลา':'ผ่าน')+'</th>';
   tb.appendChild(htr);
   const ptr=document.createElement('tr'); ptr.className='total'; let pPass=0;
   ptr.innerHTML='<td class="name">รวมนอกสังกัดทั้งจังหวัด</td><td class="owner">—</td><td class="owner">—</td>'
-    +INDICATORS.map((d,i)=>{ const v=indProvince[i]; if(v==null) return '<td class="na">–</td>'; const ok=v>=d.target; if(ok)pPass++;
+    +INDICATORS.map((d,i)=>{ const v=indProvince[i]; if(v==null) return '<td class="na">–</td>'; const ok=v>=d.target*PACE/100; if(ok)pPass++;
       return `<td><span class="pc" style="color:${ok?'#0f7a3d':'#c0392b'}">${v.toFixed(2)}%</span></td>`; }).join('')
     +`<td>${pPass}/${N}</td>`;
   tb.appendChild(ptr);
@@ -299,7 +347,7 @@ function renderTable(){
     tb.appendChild(dtr);
     const ranked=dist.facilities.map(fc=>{
       const f=facilities[fc.code]; let pass=0;
-      INDICATORS.forEach((d,i)=>{ const v=f&&f.vals[i]; if(v&&v.pct>=d.target)pass++; });
+      INDICATORS.forEach((d,i)=>{ const v=f&&f.vals[i]; if(v&&v.pct>=d.target*PACE/100)pass++; });
       return {fc, f, pass};
     }).sort((a,b)=>b.pass-a.pass);
     ranked.forEach(({fc,f,pass})=>{
