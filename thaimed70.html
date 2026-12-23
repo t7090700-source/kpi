@@ -47,12 +47,6 @@
   .badge{margin-left:auto;font-size:13px;font-weight:700;padding:7px 14px;border-radius:24px}
   .pass{background:#e4f6ea;color:var(--green-d)}.fail{background:#fce4e4;color:var(--red)}
   .chartBox{margin-top:18px;height:200px}
-  .kpi-grid .card{display:flex;flex-direction:column;min-width:0}
-  .kpi-grid .body{flex:1;display:flex;flex-direction:column}
-  .kpi-grid .gaugeBox{height:170px;margin-top:auto;padding-top:14px}
-  @media(max-width:600px){.reloadBtn{position:static;margin-bottom:12px}}
-  .distTitle{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:14.5px;font-weight:700}
-  .distBox{height:300px;margin-top:6px;position:relative}
 
   section.detail{margin-top:30px}
   section.detail h3{font-size:17px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
@@ -70,72 +64,107 @@
   .note{margin-top:26px;font-size:12.5px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:14px 18px}
   .note b{color:var(--ink)} code{background:#eef2f2;padding:1px 5px;border-radius:4px}
   footer{margin-top:24px;text-align:center;font-size:12px;color:var(--muted)}
+
+  /* ===== หน้าจอแรก: ภาพรวม + รายอำเภอ จบในจอเดียว ===== */
+  .wrap{max-width:1360px;padding:0 16px 40px}
+  .screen{height:100vh;height:100dvh;min-height:540px;max-height:680px;padding:10px 0;display:flex;flex-direction:column;gap:10px}
+  .screen header.top{flex:none;padding:10px 18px;border-radius:12px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;box-shadow:none}
+  .screen header.top h1{font-size:18px;margin-right:auto}
+  .screen #status{margin:0;padding:4px 12px;font-size:12px;border-radius:16px}
+  .screen #procDate{font-size:12.5px;opacity:.95}
+  .screen .reloadBtn{position:static;margin:0;padding:5px 14px;font-size:12.5px}
+  .screen .kpi-grid{flex:1;min-height:0;margin:0;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .screen .card{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 16px 8px}
+  .screen .card h2{font-size:16px;line-height:1.35}
+  .screen .ov{display:flex;align-items:center;gap:14px;margin-top:4px;min-height:98px}
+  .screen .gaugeBox{flex:none;width:150px;height:84px;margin:0}
+  .screen .ovInfo{min-width:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+  .screen .bigNum{font-size:30px}.screen .bigNum small{font-size:16px}
+  .screen .scoreRow{align-items:center;gap:4px 10px}
+  .screen .badge{margin:0;font-size:12px;padding:3px 10px}
+  .screen .baseline{margin:0;padding:0;border:0;background:none;font-size:12px}
+  .screen .distTitle{margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:13.5px;font-weight:700}
+  .screen .distBox{flex:1;min-height:0;position:relative}
+  .screen .distBox canvas{position:absolute;inset:0}
+  @media(max-width:1100px){.screen .gaugeBox{width:104px;height:60px}.screen .card{padding:12px 12px 8px}}
+  @media(max-width:760px){
+    .wrap{padding:0 10px 32px}
+    .screen{padding:6px 0;gap:6px;min-height:600px;max-height:860px}
+    .screen header.top{padding:7px 12px;gap:3px 10px}
+    .screen header.top h1{font-size:14px;width:100%}
+    .screen #procDate{margin-right:auto;font-size:11px}
+    .screen #status{font-size:0;padding:0;border:0;background:none}
+    .screen #status.snap,.screen #status.loading{font-size:11px;color:#ffe9b0;order:9;width:100%}
+    .screen .reloadBtn{padding:2px 10px;font-size:11px}
+    .screen .kpi-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}
+    .screen .card{padding:6px 12px 3px;border-radius:12px}
+    .screen .card h2{font-size:13.5px}
+    .screen .gaugeBox,.screen .distTitle,.screen .ovSub{display:none}
+    .screen .ov{margin-top:0;min-height:0}.screen .ovInfo{width:100%}
+    .screen .bigNum{font-size:21px}.screen .bigNum small{font-size:13px}
+    .screen .badge{font-size:11px;padding:1px 9px;margin-left:auto}
+    .screen .target{font-size:11.5px}
+    .screen .baseline{font-size:10.5px;line-height:1.3}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <button class="reloadBtn" onclick="loadAll()">↻ ดึงข้อมูลใหม่</button>
-    <h1>แดชบอร์ดตัวชี้วัดงานแพทย์แผนไทย ปีงบประมาณ 2570</h1>
-    <div class="sub">สำนักงานสาธารณสุขจังหวัดมุกดาหาร • เขตสุขภาพที่ 10 • ร่างตัวชี้วัดจังหวัด 3 ตัว</div>
-    <div class="meta">
-      <span>ปีงบประมาณ <span id="fy">2570</span></span>
-      <span>แหล่งข้อมูล: HDC (api-hdc.moph.go.th)</span>
+  <div class="screen">
+    <header class="top">
+      <h1>แดชบอร์ดตัวชี้วัดงานแพทย์แผนไทย ปีงบ <span id="fy">2570</span> · สสจ.มุกดาหาร</h1>
       <span id="procDate">ประมวลผล: —</span>
-    </div>
-    <div id="status" class="loading">⏳ กำลังดึงข้อมูลสดจาก HDC…</div>
-  </header>
-
-  <div class="kpi-grid">
-    <div class="card">
-      <div class="head">
-        <span class="tag">ตัวชี้วัดที่ 1 • HDC รายงาน 1.20</span>
-        <h2>ร้อยละผู้ป่วยนอกระดับปฐมภูมิที่ได้รับการรักษาด้วยแพทย์แผนไทยและการแพทย์ทางเลือก</h2>
-      </div>
-      <div class="body">
-        <div class="scoreRow">
-          <div class="bigNum" id="k1pct">—</div>
-          <div class="target">เป้าหมาย<br><b>≥ <span id="k1t">50</span>%</b></div>
-          <div class="badge" id="k1badge">—</div>
+      <div id="status" class="loading">⏳ กำลังดึงข้อมูลสดจาก HDC…</div>
+      <button class="reloadBtn" onclick="loadAll()">↻ ดึงใหม่</button>
+    </header>
+    <div class="kpi-grid">
+      <div class="card">
+        <h2>1. บริการแผนไทยระดับปฐมภูมิ</h2>
+        <div class="ov">
+          <div class="gaugeBox"><canvas id="chart1"></canvas></div>
+          <div class="ovInfo">
+            <div class="scoreRow">
+              <div class="bigNum" id="k1pct">—</div>
+              <div class="target">เป้า <b>≥ <span id="k1t">50</span>%</b></div>
+              <div class="badge" id="k1badge">—</div>
+            </div>
+            <div class="ovSub" id="k1sub">—</div>
+          </div>
         </div>
-        <div class="target" style="margin-top:10px" id="k1sub">—</div>
-        <div class="chartBox gaugeBox"><canvas id="chart1"></canvas></div>
-        <div class="distTitle">ร้อยละรายอำเภอ</div>
+        <div class="distTitle">รายอำเภอ (ร้อยละ)</div>
         <div class="distBox"><canvas id="chart1b"></canvas></div>
       </div>
-    </div>
-    <div class="card">
-      <div class="head">
-        <span class="tag">ตัวชี้วัดที่ 2 • HDC รายงาน 1.21</span>
-        <h2>ร้อยละผู้ป่วยโรค Common Diseases and Symptoms ที่ได้รับยาสมุนไพร</h2>
-      </div>
-      <div class="body">
-        <div class="scoreRow">
-          <div class="bigNum" id="k3pct">—</div>
-          <div class="target">เป้าหมาย<br><b>≥ <span id="k3t">25</span>%</b></div>
-          <div class="badge" id="k3badge">—</div>
+      <div class="card">
+        <h2>2. ยาสมุนไพรในโรคทั่วไป</h2>
+        <div class="ov">
+          <div class="gaugeBox"><canvas id="chart3"></canvas></div>
+          <div class="ovInfo">
+            <div class="scoreRow">
+              <div class="bigNum" id="k3pct">—</div>
+              <div class="target">เป้า <b>≥ <span id="k3t">25</span>%</b></div>
+              <div class="badge" id="k3badge">—</div>
+            </div>
+            <div class="ovSub" id="k3sub">—</div>
+            <div class="baseline" id="k3base"></div>
+          </div>
         </div>
-        <div class="target" style="margin-top:10px" id="k3sub">—</div>
-        <div class="baseline" id="k3base"></div>
-        <div class="chartBox gaugeBox"><canvas id="chart3"></canvas></div>
-        <div class="distTitle">ร้อยละรายอำเภอ <span class="t3year" style="font-weight:500;color:var(--muted)"></span></div>
+        <div class="distTitle">รายอำเภอ (ร้อยละ) <span class="t3year" style="font-weight:500;color:var(--muted)"></span></div>
         <div class="distBox"><canvas id="chart3b"></canvas></div>
       </div>
-    </div>
-    <div class="card">
-      <div class="head">
-        <span class="tag">ตัวชี้วัดที่ 3 • HDC รายงาน 3.1</span>
-        <h2>ร้อยละผู้ป่วยโรคหลอดเลือดสมองระยะกลาง (IMC) ที่ได้รับการดูแลด้วยแพทย์แผนไทยฯ (Coverage)</h2>
-      </div>
-      <div class="body">
-        <div class="scoreRow">
-          <div class="bigNum" id="k2pct">—</div>
-          <div class="target">เป้าหมาย<br><b>≥ <span id="k2t">20</span>%</b></div>
-          <div class="badge" id="k2badge">—</div>
+      <div class="card">
+        <h2>3. IMC Stroke ได้รับการดูแลแผนไทย</h2>
+        <div class="ov">
+          <div class="gaugeBox"><canvas id="chart2"></canvas></div>
+          <div class="ovInfo">
+            <div class="scoreRow">
+              <div class="bigNum" id="k2pct">—</div>
+              <div class="target">เป้า <b>≥ <span id="k2t">20</span>%</b></div>
+              <div class="badge" id="k2badge">—</div>
+            </div>
+            <div class="ovSub" id="k2sub">—</div>
+          </div>
         </div>
-        <div class="target" style="margin-top:10px" id="k2sub">—</div>
-        <div class="chartBox gaugeBox"><canvas id="chart2"></canvas></div>
-        <div class="distTitle">ร้อยละรายอำเภอ</div>
+        <div class="distTitle">รายอำเภอ (ร้อยละ)</div>
         <div class="distBox"><canvas id="chart2b"></canvas></div>
       </div>
     </div>
@@ -143,6 +172,7 @@
 
   <section class="detail">
     <h3>📋 ตัวชี้วัดที่ 1 บริการแผนไทยระดับปฐมภูมิ — รายอำเภอ (เป้า <span class="k1t">50</span>%)</h3>
+    <div class="target" style="margin:-6px 0 12px">ร้อยละผู้ป่วยนอกระดับปฐมภูมิที่ได้รับการรักษาด้วยแพทย์แผนไทยและการแพทย์ทางเลือก • HDC รายงาน 1.20</div>
     <div class="twoCol">
     <div class="card tableCard">
       <table id="t1"><thead><tr>
@@ -158,6 +188,7 @@
 
   <section class="detail">
     <h3>💊 ตัวชี้วัดที่ 2 ยาสมุนไพรในโรคทั่วไป — รายอำเภอ (เป้า <span class="k3t">25</span>%) <span class="t3year" style="font-size:13px;font-weight:500;color:var(--muted)"></span></h3>
+    <div class="target" style="margin:-6px 0 12px">ร้อยละผู้ป่วยโรค Common Diseases and Symptoms ที่ได้รับยาสมุนไพร • HDC รายงาน 1.21</div>
     <div>
       <div class="card tableCard">
         <table id="t3"><thead><tr>
@@ -169,6 +200,7 @@
 
   <section class="detail">
     <h3>🧠 ตัวชี้วัดที่ 3 IMC Stroke — รายอำเภอ (เป้า <span class="k2t">20</span>%)</h3>
+    <div class="target" style="margin:-6px 0 12px">ร้อยละผู้ป่วยโรคหลอดเลือดสมองระยะกลาง (IMC) ที่ได้รับการดูแลด้วยแพทย์แผนไทยฯ (Coverage) • HDC รายงาน 3.1</div>
     <div>
       <div class="card tableCard">
         <table id="t2"><thead><tr>
@@ -262,33 +294,29 @@ function fillTable(id,rows,tot,target,cols){
       <td><span class="pill ${pass?'ok':'no'}">${pass?'ผ่าน':'ต่ำกว่า'}</span></td></tr>`);};
   rows.forEach(r=>add(r,""));add(tot,"totalRow");
 }
-const centerText=(txt,sub)=>({id:"ct",afterDraw(c){const{ctx,chartArea}=c;if(!chartArea)return;
-  const x=(chartArea.left+chartArea.right)/2,y=chartArea.bottom-6;ctx.save();ctx.textAlign="center";
-  ctx.fillStyle="#1F2E26";ctx.font="700 22px Prompt,sans-serif";ctx.fillText(txt,x,y);
-  ctx.fillStyle="#56675C";ctx.font="12px Prompt,sans-serif";ctx.fillText(sub,x,y+18);ctx.restore();}});
 function gauge(id,value,target,max,sub){
   if(charts[id])charts[id].destroy();
   charts[id]=new Chart(document.getElementById(id),{type:"doughnut",
     data:{datasets:[{data:[Math.min(value,max),Math.max(0,max-value)],backgroundColor:[colorFor(value,target),"#eceff0"],borderWidth:0}]},
     options:{circumference:180,rotation:-90,cutout:"72%",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}}},
-    plugins:[centerText(value.toFixed(2)+"%",sub)]});
+    });
 }
 function barChart(id,rows,target,max,label){
   if(charts[id])charts[id].destroy();
-  const f=(px,w)=>w+" "+px+"px Prompt,sans-serif";
+  const f=(px,w)=>w+" "+px+"px Prompt,sans-serif", fs=ch=>Math.max(10,Math.min(14,(ch.height-24)/rows.length*.62));
   const extra={id:"extra",afterDatasetsDraw(ch){const a=ch.chartArea,ctx=ch.ctx,p=ch.scales.x.getPixelForValue(target);
     ctx.save();ctx.strokeStyle="#1F2E26";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(p,a.top);ctx.lineTo(p,a.bottom);ctx.stroke();
-    ctx.fillStyle="#1F2E26";ctx.font=f(12,600);ctx.textAlign="center";ctx.fillText("เป้า "+target+"%",p,a.top-6);
-    ctx.textAlign="left";ctx.textBaseline="middle";ctx.font=f(13,600);
+    ctx.fillStyle="#1F2E26";ctx.font=f(Math.min(12,fs(ch)),600);ctx.textAlign="center";ctx.fillText("เป้า "+target+"%",p,a.top-4);
+    ctx.textAlign="left";ctx.textBaseline="middle";ctx.font=f(fs(ch),600);
     ch.getDatasetMeta(0).data.forEach((b,i)=>{const t=label(rows[i]),w=ctx.measureText(t).width,x=Math.min(b.x+6,ch.width-w-3);
-      ctx.fillStyle="rgba(255,255,255,.88)";ctx.fillRect(x-2,b.y-9,w+4,18);ctx.fillStyle="#1F2E26";ctx.fillText(t,x,b.y);});
+      ctx.fillStyle="rgba(255,255,255,.88)";ctx.fillRect(x-2,b.y-fs(ch)*.65,w+4,fs(ch)*1.3);ctx.fillStyle="#1F2E26";ctx.fillText(t,x,b.y);});
     ctx.restore();}};
   charts[id]=new Chart(document.getElementById(id),{type:"bar",
     data:{labels:rows.map(r=>r.a),datasets:[{label:"ร้อยละ",data:rows.map(r=>r.pct),backgroundColor:rows.map(r=>colorFor(r.pct,target)),borderRadius:4,barPercentage:.72,categoryPercentage:.9}]},
-    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,layout:{padding:{top:20}},
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,layout:{padding:{top:15}},
       plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>label(rows[c.dataIndex])}}},
-      scales:{x:{beginAtZero:true,max:max,grid:{color:"#eef2ef"},ticks:{display:false}},
-        y:{grid:{display:false},ticks:{color:"#1F2E26",autoSkip:false,font:{family:"Prompt",size:13}}}}},plugins:[extra]});
+      scales:{x:{beginAtZero:true,max:max,border:{display:false},grid:{color:"#eef2ef",drawTicks:false},ticks:{display:false}},
+        y:{grid:{display:false},ticks:{color:"#1F2E26",autoSkip:false,font:c=>({family:"Prompt",size:fs(c.chart)})}}}},plugins:[extra]});
 }
 function lineChart(id,labels,data){
   if(charts[id])charts[id].destroy();
@@ -310,22 +338,22 @@ function render(r1,r2,r3,datecom,qProv){
 
   const k1=document.getElementById("k1pct");k1.innerHTML=t1.pct.toFixed(2)+'<small>%</small>';k1.style.color=colorFor(t1.pct,T1);
   setBadge(document.getElementById("k1badge"),t1.pct>=T1);
-  document.getElementById("k1sub").textContent=`ผู้ป่วยนอก ${fmt(t1.opd)} ครั้ง • รับบริการแผนไทย ${fmt(t1.tm)} ครั้ง`;
+  document.getElementById("k1sub").textContent=`${fmt(t1.tm)} / ${fmt(t1.opd)} ครั้ง`;
   gauge("chart1",t1.pct,T1,100,"เป้า ≥"+T1+"%");
 
   const k2=document.getElementById("k2pct");k2.innerHTML=t2.pct.toFixed(2)+'<small>%</small>';k2.style.color=colorFor(t2.pct,T2);
   setBadge(document.getElementById("k2badge"),t2.pct>=T2);
-  document.getElementById("k2sub").textContent=`ผู้ป่วย IMC Stroke ${fmt(t2.b)} ราย • ได้รับการดูแลแผนไทย ${fmt(t2.n)} ราย`;
+  document.getElementById("k2sub").textContent=`${fmt(t2.n)} / ${fmt(t2.b)} คน`;
   gauge("chart2",t2.pct,T2,Math.max(30,Math.ceil(t2.pct/5)*5+5),"เป้า ≥"+T2+"%");
 
   const k3=document.getElementById("k3pct");k3.innerHTML=t3.pct.toFixed(2)+'<small>%</small>';k3.style.color=colorFor(t3.pct,T3);
   const b3=document.getElementById("k3badge");
   if(r3.year!==CONFIG.year){b3.className="badge";b3.style.background="#fff4d9";b3.style.color="#8a6400";b3.textContent="ผลปี "+r3.year;}
   else{b3.style.background="";b3.style.color="";setBadge(b3,t3.pct>=T3);}
-  document.getElementById("k3sub").textContent=`วินิจฉัยโรคทั่วไป ${fmt(t3.b)} ครั้ง • ได้รับยาสมุนไพร ${fmt(t3.n)} ครั้ง`;
+  document.getElementById("k3sub").textContent=`${fmt(t3.n)} / ${fmt(t3.b)} ครั้ง`;
   const base=document.getElementById("k3base"), isBase=r3.year!==CONFIG.year;
   base.style.display=isBase?"block":"none";
-  base.textContent=isBase?`⚠ HDC ยังไม่มีข้อมูลปีงบ ${CONFIG.year} • แสดงผลปีงบ ${r3.year} เป็นข้อมูลฐาน`:"";
+  base.textContent=isBase?`⚠ HDC ยังไม่มีข้อมูลปี ${CONFIG.year}`:"";
   document.querySelectorAll(".t3year").forEach(e=>e.textContent=`(ปีงบ ${r3.year}${isBase?" • ข้อมูลฐาน":""})`);
   gauge("chart3",t3.pct,T3,100,(isBase?"ปี "+r3.year+" • ":"")+"เป้า ≥"+T3+"%");
 
