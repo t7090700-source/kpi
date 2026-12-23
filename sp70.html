@@ -57,7 +57,7 @@ h2 { font-size:16px; color:#0f5132; margin:24px 0 10px; }
 .legend { font-size:12px; color:#52606d; margin-bottom:10px; }
 .legend b { color:#1f2933; }
 .tablewrap { overflow-x:auto; }
-table.cmp { border-collapse:collapse; width:100%; font-size:13px; min-width:720px; background:#fff; }
+table.cmp { border-collapse:collapse; width:100%; font-size:13px; min-width:860px; background:#fff; }
 table.cmp th, table.cmp td { border:1px solid #eef1f4; padding:7px 9px; text-align:center; }
 table.cmp th { background:#2e6f4e; color:#fff; font-size:12px; font-weight:600; }
 table.cmp th .t { font-weight:400; color:#cfe6d8; font-size:11px; }
@@ -75,6 +75,15 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
 .card.ct{border-top:4px solid #6f9c84}
 .card.wide{grid-column:1/-1}
 .ctval{color:#0f5132}
+.ov{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px}
+.ov .chartbox{height:270px;min-width:0}
+.tiles{display:grid;gap:10px}
+.tile{background:#fff;border:1px solid #e3e8ee;border-top:4px solid #6f9c84;border-radius:10px;padding:8px 12px}
+.tile .name{font-size:13.5px;font-weight:600;line-height:1.35}
+.tile .val{font-size:22px;font-weight:700;color:#0f5132;line-height:1.35}
+.tile .prev{font-size:12px;color:#1565c0}.tile .tgt{font-size:12px;color:#52606d}
+table.cmp thead th{vertical-align:top;line-height:1.35;min-width:108px}
+@media (max-width:760px){ .ov{grid-template-columns:1fr} .tiles{grid-template-columns:1fr 1fr} }
 </style>
 </head>
 <body>
@@ -89,15 +98,9 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
   </div>
   <div class="err" id="err"></div>
 
-  <div class="summary">
-    <div class="scard"><div class="big pass" id="s-pass">–</div><div class="lbl">ตัวชี้วัดผ่านเป้า (ระดับจังหวัด)</div></div>
-    <div class="scard"><div class="big fail" id="s-fail">–</div><div class="lbl">ต่ำกว่าเป้า</div></div>
-    <div class="scard"><div class="big nodata" id="s-nd">–</div><div class="lbl">ยังไม่มีข้อมูลใน HDC</div></div>
-    <div class="scard"><div class="big ctval" id="s-ct">–</div><div class="lbl">ติดตามเป็นจำนวน</div></div>
-  </div>
-
   <h2 style="margin:10px 0 6px">ภาพรวมจังหวัดเทียบเป้าหมายและปีก่อน</h2>
-  <div class="chartbox"><canvas id="chart"></canvas></div>
+  <div class="ov"><div class="chartbox"><canvas id="chart"></canvas></div><div class="tiles" id="tiles"></div></div>
+  <div class="dhead" style="margin-top:5px">ข้อ 4.1 คิดเป็นร้อยละของเป้า 152,850 ครั้ง · ข้อ 6 และ 7 เป็นจำนวน ไม่มีร้อยละผลงานให้เทียบ จึงแสดงเป็นตัวเลขแยก</div>
 
   <h2 style="margin:14px 0 0">ผลงานรายอำเภอ (เรียงตามผลงาน)</h2>
   <div class="dhead" style="margin-bottom:6px">เส้นทึบ = เป้าหมาย · สีเขียว = ผ่าน / สีแดง = ต่ำกว่าเป้า / สีเทาเขียว = ติดตามจำนวน · แตะที่กราฟเพื่อดูจำนวน</div>
@@ -105,6 +108,7 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
 
   <h2>ตารางสรุปรายอำเภอ</h2>
   <div class="tablewrap"><table class="cmp" id="cmp"><thead></thead><tbody></tbody></table></div>
+  <div class="dhead" style="margin-top:6px">ข้อ 5 ผู้ต้องขังได้รับบริการทันตกรรม มีหน่วยเดียวคือเรือนจำ ไม่แยกรายอำเภอ จึงอยู่ในกราฟด้านบน</div>
 
   <footer>แหล่งข้อมูล: ระบบ HDC กระทรวงสาธารณสุข จ.มุกดาหาร · ทุกสังกัด · ดึงสดทุกครั้งที่เปิด · ข้อ 4.1 เทียบเป้ารายอำเภอที่จังหวัดจัดสรรตามประชากร (รวม 152,850 ครั้ง) · ข้อ 5 ใช้รายงานอัตราการใช้บริการทันตกรรม หน่วย 22799 สถานพยาบาลเรือนจำจังหวัดมุกดาหาร · ข้อ 7 แสดงเฉพาะกลุ่มเป้าหมาย เพราะผลการดูแลบันทึกใน DMS Care Tools ยังไม่มีรายงานใน HDC</footer>
 </div>
@@ -125,7 +129,7 @@ const IND = [
     reports:["8b6e9aa2219613b9b6443a7724b7fd04"], map:ohsp },
   { key:"dm", no:"3", short:"เบาหวานได้ตรวจคัดกรองช่องปาก", clabel:["3 เบาหวาน","ตรวจช่องปาก"], kind:"pct", target:50, unit:"คน",
     reports:["cf714db04a8775d593e6a873d3dd3ea5"], map:ohsp },
-  { key:"visit", no:"4.1", short:"จำนวนครั้งบริการสุขภาพช่องปาก", kind:"visit", target:100, unit:"ครั้ง",
+  { key:"visit", no:"4.1", short:"จำนวนครั้งบริการสุขภาพช่องปาก", clabel:["4.1 ครั้งบริการ","(% ของเป้า)"], kind:"visit", target:100, unit:"ครั้ง",
     reports:["1b7a1fcbcd6cc2abae4c26d17d2b7045"], map:r=>r[0].map(x=>({name:x.a_name,A:n0(x.result),B:VISIT_DIST[x.a_name]||0})) },
   { key:"dent", no:"6", short:"ฟันเทียม", kind:"count", unit:"ราย",
     reports:["8faa4dcd6a3b538eeef06383ff1fe41c","0bbcba70dfcb5a9581214c43ddde7bee"],
@@ -173,13 +177,13 @@ async function loadAll(){
   btn.disabled=false;
 }
 function renderOverview(data,year){
-  const T=data.filter(x=>x.ind.kind!=="count"), has=T.filter(x=>x.d&&x.d.p!=null), pass=has.filter(x=>x.d.p>=x.ind.target).length;
-  document.getElementById('s-pass').textContent=pass;
-  document.getElementById('s-fail').textContent=has.length-pass;
-  document.getElementById('s-nd').textContent=data.filter(x=>x.d&&x.d.empty).length;
-  document.getElementById('s-ct').textContent=data.filter(x=>x.ind.kind==="count"&&x.d&&!x.d.empty).length;
-  const P=data.filter(x=>x.ind.kind==="pct"); const v=x=>x&&x.p!=null?+x.p.toFixed(2):null;
+  const P=data.filter(x=>x.ind.kind!=="count").sort((a,b)=>a.ind.no.localeCompare(b.ind.no,"en",{numeric:true})); const v=x=>x&&x.p!=null?+x.p.toFixed(2):null;
+  document.getElementById('tiles').innerHTML=data.filter(x=>x.ind.kind==="count").map(({ind,d,q})=>{ const e=!d||d.empty;
+    return `<div class="tile"><div class="name">${ind.no}. ${ind.short}</div><div class="val">${e?'–':fmt(d.A)+' '+ind.unit}</div>`
+      +(ind.key==="eld"?(e?'':`<div class="tgt">ต้องดูแล 70% = ${fmt(Math.round(d.A*.7))} คน</div><div class="tgt">ผลการดูแล: รอข้อมูลจาก DMS</div>`):(q&&!q.empty?`<div class="prev">ปี ${year-1}: ${fmt(q.A)} ${ind.unit}</div>`:''))+'</div>'; }).join('');
   if(chart) chart.destroy();
+  const lab={id:'lab',afterDatasetsDraw(c){ const x=c.ctx; x.save(); x.textAlign='center'; x.font='600 '+(c.width<520?9:12)+'px Prompt,sans-serif';
+    c.data.datasets.forEach((ds,i)=>{ if(c.width<520&&i) return; x.fillStyle=i===0?'#1f2933':'#52606d'; c.getDatasetMeta(i).data.forEach((b,k)=>{ const v=ds.data[k]; if(v!=null) x.fillText(i===1?v:v.toFixed(1),b.x,b.y-4); }); }); x.restore(); }};
   Chart.defaults.font.family='"Prompt", sans-serif';
   chart=new Chart(document.getElementById('chart'),{ type:'bar',
     data:{ labels:P.map(x=>x.ind.clabel), datasets:[
@@ -188,7 +192,7 @@ function renderOverview(data,year){
       {label:'ผลงาน '+(year-1)+' (%)', data:P.map(x=>v(x.q)), backgroundColor:'#9ec5e8', borderRadius:6} ]},
     options:{ responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{position:'top'}, tooltip:{callbacks:{ title:i=>P[i[0].dataIndex].ind.short, label:i=>i.dataset.label+': '+(i.raw==null?'ยังไม่มีข้อมูล':i.formattedValue+'%') }}},
-      scales:{ y:{beginAtZero:true, max:100, title:{display:true,text:'ร้อยละ'}}, x:{ticks:{font:{size:11},autoSkip:false}} } } });
+      scales:{ y:{beginAtZero:true, suggestedMax:100, title:{display:true,text:'ร้อยละ'}}, x:{ticks:{font:{size:11},autoSkip:false}} } }, plugins:[lab] });
 }
 function renderCards(data,year){
   const cards=document.getElementById('cards'); cards.innerHTML='';
@@ -222,7 +226,7 @@ function renderCards(data,year){
 }
 function renderTable(data){
   const X=data.filter(x=>!x.ind.single), base=X.find(x=>x.d&&x.d.rows.length);
-  document.querySelector('#cmp thead').innerHTML='<tr><th style="text-align:left">อำเภอ</th>'+X.map(({ind})=>`<th title="${ind.short}">ข้อ ${ind.no}<br><span class="t">${ind.kind==="pct"?'เป้า '+ind.target+'%':ind.unit}</span></th>`).join('')+'</tr>';
+  document.querySelector('#cmp thead').innerHTML='<tr><th style="text-align:left">อำเภอ</th>'+X.map(({ind})=>`<th>${ind.no} ${ind.short}<br><span class="t">${ind.kind==="pct"?'เป้า '+ind.target+'%':'หน่วย: '+ind.unit}</span></th>`).join('')+'</tr>';
   const cell=({ind,d},r)=>{ if(!d||d.empty||!r) return '<td class="na">–</td>';
     if(ind.kind!=="pct") return `<td><span class="pc">${fmt(r.A)}</span></td>`;
     const k=r.p!=null&&r.p>=ind.target; return `<td title="${fmt(r.A)}/${fmt(r.B)}"><span class="pc" style="color:${k?'#0f7a3d':'#c0392b'}">${f2(r.p)}</span><div class="cellbar"><i style="width:${Math.min(100,(r.p||0)/Math.max(ind.target,r.p||0)*100)}%;background:${k?'#7cc69b':'#eda49c'}"></i></div></td>`; };
