@@ -90,17 +90,19 @@ table.cmp td.na { color:#c4ccd4; }
 .col .val { font-size:20px; font-weight:700; text-align:center; line-height:1.2; white-space:nowrap; color:#1f2933; }
 .col .val small { font-size:12px; font-weight:600; }
 .col .track { position:relative; height:190px; background:#f1f3f5; border-radius:8px 8px 0 0; margin-top:6px; }
-.col .track i { position:absolute; left:0; right:0; bottom:0; height:var(--p); border-radius:8px 8px 0 0; background:#1E7F7A; }
-.col.low .track i { background:#C0392B; }
+.col .track i { position:absolute; left:0; right:0; bottom:0; height:var(--p); border-radius:8px 8px 0 0; background:#5B3F9E; }
+.col.pcu .track i { background:#2F8FA8; }
+.col .track::after { content:""; position:absolute; left:0; right:0; top:0; border-top:2px solid #c9ced4; }
 .col .track b { position:absolute; left:-11px; right:-11px; bottom:var(--pace); border-top:2px dashed #C2621B; }
 .col .of { font-size:12px; color:#52606d; text-align:center; margin-top:6px; }
-.col .of strong { font-size:14px; color:#1E7F7A; }
-.col.low .of strong { color:#C0392B; }
+.col.low .val { color:#C0392B; }
+.col .lowtag { display:none; font-size:11px; color:#C0392B; font-weight:600; text-align:center; }
+.col.low .lowtag { display:block; }
 .col .nm { font-size:12.5px; font-weight:600; text-align:center; line-height:1.3; margin-top:2px; }
 .col .who { font-size:11.5px; color:#6b7785; text-align:center; }
 .groups { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); column-gap:28px; margin-top:10px; }
-.groups span { font-size:12.5px; font-weight:600; color:#2e6f4e; border-top:2px solid #2e6f4e; padding-top:4px; text-align:center; }
-.groups span.o { color:#2F6EA5; border-color:#2F6EA5; }
+.groups span { font-size:12.5px; font-weight:600; color:#5B3F9E; border-top:3px solid #5B3F9E; padding-top:4px; text-align:center; }
+.groups span.o { color:#2F8FA8; border-color:#2F8FA8; }
 .col.nd .track i { display:none; }
 @media (max-width:760px){
   .board { padding:14px; }
@@ -141,7 +143,7 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
 
   <h2 style="margin-top:14px">ตัวชี้วัด 10 ข้อที่ต้องติดตาม</h2>
   <div class="board"><div class="blegend" id="klegend"></div><div class="cols" id="prog"></div>
-    <div class="groups"><span style="grid-column:1/5">ตัวชี้วัดจังหวัด (Service Plan ทุกสังกัด)</span><span class="o" style="grid-column:5/11">ตัวชี้วัด อบจ. (รพ.สต. ถ่ายโอน 10 แห่ง)</span></div></div>
+    <div class="groups"><span style="grid-column:1/5">ตัวชี้วัดจังหวัด · โรงพยาบาลติดตาม (รวม รพ.สต.)</span><span class="o" style="grid-column:5/11">ตัวชี้วัด อบจ. · รพ.สต. ถ่ายโอน 10 แห่ง</span></div></div>
   <div class="row2" id="row2"></div>
 
   <h2>ครั้งบริการทันตกรรมรายเดือน</h2>
@@ -260,24 +262,26 @@ async function loadAll(){
 
 const SHORT = { visit:"ครั้งบริการ", dm:"เบาหวาน ตรวจช่องปาก", ex612:"เด็ก 6–12 ปี ตรวจช่องปาก", seal:"เคลือบ หลุมร่องฟัน",
   util:"ใช้บริการ ทันตกรรม", f02:"ฟลูออไรด์ 0–2 ปี", f35:"ฟลูออไรด์ 3–5 ปี", eldex:"ผู้สูงอายุ ตรวจช่องปาก", f412:"ฟลูออไรด์ 4–12 ปี" };
-function kCol(key, no, name, who, d, q, kind, target, year, first){
-  const nm = `<div class="nm">${SHORT[key]||name}</div>`;
-  if(!d || d.empty) return `<div class="col nd${first?' g1':''}" style="--p:0%;--pace:${PACE}%"><div class="val nodata">–</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div><div class="of">${d?'ยังไม่มีข้อมูล':'ดึงไม่สำเร็จ'}</div>${nm}<div class="who">ข้อ ${no}</div></div>`;
+function kCol(key, no, name, who, d, q, kind, target, year, grp){
+  const nm = `<div class="nm">${SHORT[key]||name}</div>`, cls = 'col'+(grp==='o'?' pcu':'')+(grp==='o'&&no==='1'?' g1':'');
+  const tgt = kind==="visit" ? `เป้า ${fmt(VISIT_TARGET)} ครั้ง` : `เป้า ${target}%`;
+  if(!d || d.empty) return `<div class="${cls} nd" style="--p:0%;--pace:${PACE}%"><div class="val nodata">–</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div><div class="of">${d?'ยังไม่มีข้อมูล':'ดึงไม่สำเร็จ'}</div>${nm}<div class="who">ข้อ ${no}</div></div>`;
   const ofT = kind==="visit" ? d.p : d.p/target*100, low = ofT < PACE;
   const val = kind==="visit" ? `${fmt(d.A)}<small> ครั้ง</small>` : f2(d.p);
-  const tip = `${name}\nผลงาน ${kind==='visit'?fmt(d.A)+' ครั้ง':fmt(d.A)+' จาก '+fmt(d.B)+' คน'}\nเป้า ${kind==='visit'?fmt(VISIT_TARGET)+' ครั้ง':target+'%'}`+(q&&!q.empty?`\nปี ${year-1}: ${kind==='visit'?fmt(q.A)+' ครั้ง':f2(q.p)}`:'');
-  return `<div class="col${low?' low':''}${first?' g1':''}" title="${tip}" style="--p:${Math.max(1.5,Math.min(100,ofT))}%;--pace:${PACE}%">
+  const tip = `${name}\nผลงาน ${kind==='visit'?fmt(d.A)+' ครั้ง':fmt(d.A)+' จาก '+fmt(d.B)+' คน'}\n${tgt}\nได้ ${ofT.toFixed(0)}% ของเป้าทั้งปี`+(q&&!q.empty?`\nปี ${year-1}: ${kind==='visit'?fmt(q.A)+' ครั้ง':f2(q.p)}`:'');
+  return `<div class="${cls}${low?' low':''}" title="${tip}" style="--p:${Math.max(1.5,Math.min(100,ofT))}%;--pace:${PACE}%">
     <div class="val">${val}</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div>
-    <div class="of"><strong>${ofT.toFixed(0)}%</strong> ของเป้า</div>${nm}
+    <div class="of">${tgt}</div><div class="lowtag">ยังไม่ถึงเส้นประ</div>${nm}
     <div class="who">ข้อ ${no}${who?' · '+who:''}</div></div>`;
 }
 function renderProg(data, pcu, year){
   let h = '';
-  data.filter(x=>x.ind.kind==="pct"||x.ind.kind==="visit").forEach(({ind,d,q})=>{ h += kCol(ind.key, ind.no, ind.name, ind.who, d, q, ind.kind, ind.target, year, false); });
-  pcu.forEach(({ind,d,q},k)=>{ h += kCol(ind.key, ind.no, ind.name, '', d, q, 'pct', ind.target, year, k===0); });
+  data.filter(x=>x.ind.kind==="pct"||x.ind.kind==="visit").forEach(({ind,d,q})=>{ h += kCol(ind.key, ind.no, ind.name, ind.who, d, q, ind.kind, ind.target, year, 'p'); });
+  pcu.forEach(({ind,d,q},k)=>{ h += kCol(ind.key, ind.no, ind.name, '', d, q, 'pct', ind.target, year, 'o'); });
   document.getElementById('prog').innerHTML = h;
-  document.getElementById('klegend').innerHTML = `ความสูงของแท่ง = ได้กี่ % ของเป้าทั้งปี`
-    + (PACE<100?`  ·  <em>เส้นประ = ควรได้ตามเวลาที่ผ่านไป ${PACE.toFixed(0)}%</em>  ·  แท่งสีแดง = ยังไม่ถึงเส้นประ`:'');
+  const dd = new Date();
+  document.getElementById('klegend').innerHTML = `ตัวเลขบนแท่ง = ผลงานตอนนี้ · ขอบบนของกรอบ = เป้าทั้งปี`
+    + (PACE<100?` · <em>เส้นประ = ควรได้ถึงตรงนี้ ณ วันที่ ${dd.getDate()} ${THAI_MONTHS[dd.getMonth()]} (ผ่านไป ${PACE.toFixed(0)}% ของปีงบ)</em> · ตัวเลขสีแดง = ยังไม่ถึงเส้นประ`:'');
 }
 
 function renderRow2(data, year){
