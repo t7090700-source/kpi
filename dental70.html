@@ -24,38 +24,35 @@ h2 { font-size:16px; color:#0f5132; margin:24px 0 10px; }
 .toolbar button:disabled { opacity:.6; cursor:default; }
 #status { font-size:12.5px; color:#6b7785; margin-left:auto; }
 .summary { display:flex; gap:14px; flex-wrap:wrap; margin:14px 0; }
-.scard { flex:1; min-width:130px; background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:13px 18px; }
-.scard .big { font-size:28px; font-weight:700; }
+.scard { flex:1; min-width:200px; background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:6px 16px; display:flex; align-items:center; gap:10px; }
+.scard .big { font-size:24px; font-weight:700; }
 .scard .lbl { font-size:12.5px; color:#52606d; }
 .pass{color:#0f7a3d}.fail{color:#c0392b}.nodata{color:#8a95a1}
 .chartbox { background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:18px 18px 24px; height:380px; }
-/* indicator cards (รายอำเภอ) */
-.cards { display:grid; grid-template-columns:1fr; gap:12px; }
-.card { background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; gap:10px; }
-.card.ok{border-left:5px solid #2e9e5b}.card.no{border-left:5px solid #e05a4d}.card.nd{border-left:5px solid #c4ccd4}
-.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
-.card .name{font-size:15px;font-weight:600;flex:1}
-.card .name small{display:block;font-weight:400;font-size:12px;color:#8a95a1}
-.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:6px;white-space:nowrap}
-.badge.ok{background:#e3f5ea;color:#0f7a3d}.badge.no{background:#fdecea;color:#c0392b}.badge.nd{background:#eef1f4;color:#6b7785}
-.nums{display:flex;gap:22px;align-items:baseline;flex-wrap:wrap}
-.nums .val{font-size:26px;font-weight:700}
-.nums .tgt{font-size:13px;color:#52606d}
-.nums .raw{font-size:12px;color:#8a95a1}
+/* กราฟเล็กรายอำเภอ — เห็นครบ 6 ตัวชี้วัดพร้อมกัน */
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.card { background:#fff; border:1px solid #e3e8ee; border-radius:10px; padding:8px 12px; cursor:pointer; min-width:0; }
+.card.ok{border-top:4px solid #2e9e5b}.card.no{border-top:4px solid #e05a4d}.card.nd{border-top:4px solid #c4ccd4}
+.card .name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nums{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;margin-bottom:3px}
+.nums .val{font-size:19px;font-weight:700;line-height:1.25}
+.nums .tgt{font-size:12px;color:#52606d}
 .nums .prev{font-size:12px;color:#1565c0}
-.bar{height:9px;background:#eef1f4;border-radius:6px;position:relative;overflow:hidden}
-.bar .fill{height:100%;border-radius:6px}
-.bar .tline{position:absolute;top:-3px;bottom:-3px;width:2px;background:#34495e}
-.dhead{font-size:12px;color:#8a95a1;margin-bottom:2px}
-.drow{display:grid;grid-template-columns:120px 1fr 150px;gap:10px;align-items:center;padding:3px 0}
-.drow .dn{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drow .dbar{height:14px;background:#eef1f4;border-radius:4px;position:relative;overflow:hidden}
-.drow .dbar .df{height:100%;border-radius:4px}
-.drow .dbar .dt{position:absolute;top:-2px;bottom:-2px;width:2px;background:#34495e}
-.drow .dv{font-size:12.5px;text-align:right}
+.nums .diff{font-size:12px;font-weight:600;margin-left:auto}
+.drow{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px;line-height:18px}
+.drow .dn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .dbar{height:10px;background:#eef1f4;border-radius:3px;position:relative;overflow:hidden}
+.drow .dbar .df{height:100%;border-radius:3px}
+.drow .dbar .dt{position:absolute;top:0;bottom:0;width:2px;background:#34495e}
+.drow .dv{text-align:right;min-width:50px;white-space:nowrap}
 .drow .dv .pct{font-weight:700}
-.drow .dv .cnt{color:#8a95a1;font-size:11px}
-.toggle{font-size:12.5px;color:#1565c0;background:none;border:none;cursor:pointer;padding:0;text-align:left;font-family:inherit}
+.cnt{display:none;color:#6b7785;font-size:11px}
+.cards.showcnt .cnt{display:inline}
+.dhead{font-size:12px;color:#6b7785}
+@media (max-width:900px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ body{padding:12px} .cards{gap:8px} .card{padding:7px 8px} .scard{min-width:140px;padding:6px 10px}
+  .drow{grid-template-columns:62px minmax(0,1fr) auto;gap:5px;font-size:11px} .drow .dv{min-width:42px} .card .name{font-size:12px}
+  .nums .diff{margin-left:0} .cards.showcnt{grid-template-columns:1fr} }
 /* รพ.สต. table */
 .legend { font-size:12px; color:#52606d; margin-bottom:10px; }
 .legend b { color:#1f2933; }
@@ -97,10 +94,13 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
     <div class="scard"><div class="big nodata" id="s-nd">–</div><div class="lbl">ยังไม่มีข้อมูลใน HDC</div></div>
     <div class="scard"><div class="big" id="s-fac">–</div><div class="lbl">รพ.สต. ที่ติดตาม</div></div>
   </div>
-  <div class="chartbox"><canvas id="chart"></canvas></div>
 
-  <h2>ผลงานรายอำเภอ (เรียงตามผลงาน)</h2>
+  <h2 style="margin:10px 0 0">ผลงานรายอำเภอ (เรียงตามผลงาน)</h2>
+  <div class="dhead" style="margin-bottom:6px">เส้นทึบ = เป้าหมายของตัวชี้วัดนั้น · สีเขียว = ผ่าน / สีแดง = ต่ำกว่าเป้า · แตะที่กราฟเพื่อดูจำนวนคน</div>
   <div class="cards" id="cards"></div>
+
+  <h2>ภาพรวมจังหวัดเทียบเป้าหมายและปีก่อน</h2>
+  <div class="chartbox"><canvas id="chart"></canvas></div>
 
   <h2>รายตัวชี้วัด รพ.สต. ที่มีทันตบุคลากร (พร้อม ทพ.พี่เลี้ยง)</h2>
   <div class="legend" id="indlegend"></div>
@@ -245,34 +245,31 @@ function renderOverview(){
 }
 function renderDistrictCards(){
   const cards=document.getElementById('cards'); cards.innerHTML='';
+  cards.onclick=()=>cards.classList.toggle('showcnt');
   INDICATORS.forEach((ind,idx)=>{
-    const d=indData[idx]; const el=document.createElement('div');
+    const d=indData[idx]; const el=document.createElement('div'); el.title=ind.name;
     const prevTxt = indPrev[idx]==null ? '' : `<div class="prev">ปี ${curYear-1}: ${fmt(indPrev[idx])}</div>`;
     if(d.total==null){
       el.className='card nd';
-      el.innerHTML=`<div class="top"><div class="name">${ind.short}<small>${ind.name}</small></div><div class="badge nd">ยังไม่มีข้อมูล</div></div>
-        <div class="nums"><div class="val nodata">–</div><div class="tgt">เป้าหมาย ${ind.target}%</div>${prevTxt}</div>
-        <div class="dhead">HDC ยังไม่ประมวลผลปีงบ ${curYear} สำหรับตัวชี้วัดนี้ — กดอัพเดทข้อมูลภายหลัง</div>`;
+      el.innerHTML=`<div class="name">${ind.short}</div>
+        <div class="nums"><div class="val nodata">–</div><div class="tgt">เป้า ${ind.target}%</div>${prevTxt}</div>
+        <div class="dhead">HDC ยังไม่มีข้อมูลปีงบ ${curYear}</div>`;
       cards.appendChild(el); return;
     }
     const ok=d.total>=ind.target; const diff=(d.total-ind.target).toFixed(2);
-    const mx=Math.max(ind.target,d.total); const fillW=Math.min(100,d.total/mx*100); const tPos=Math.min(100,ind.target/mx*100);
-    const dmax=Math.max(ind.target, ...d.dist.map(x=>x.pct), 1);
-    const sorted=[...d.dist].sort((a,b)=>b.pct-a.pct);
-    const rows=sorted.map(x=>{ const dok=x.pct>=ind.target; const w=Math.min(100,x.pct/dmax*100); const tp=Math.min(100,ind.target/dmax*100);
-      return `<div class="drow"><div class="dn" title="${x.name}">${x.name}</div>
-        <div class="dbar"><div class="df" style="width:${w}%;background:${dok?'#7cc69b':'#eda49c'}"></div><div class="dt" style="left:${tp}%"></div></div>
-        <div class="dv"><span class="pct" style="color:${dok?'#0f7a3d':'#c0392b'}">${x.pct.toFixed(2)}%</span> <span class="cnt">(${x.result.toLocaleString()}/${x.target.toLocaleString()})</span></div></div>`;
+    const dmax=Math.max(ind.target, ...d.dist.map(x=>x.pct), 1)*1.04; // เผื่อขอบขวาให้เห็นเส้นเป้า
+    const rows=[...d.dist].sort((a,b)=>b.pct-a.pct).map(x=>{ const dok=x.pct>=ind.target;
+      const cnt=`${x.result.toLocaleString()}/${x.target.toLocaleString()}`;
+      return `<div class="drow" title="${x.name}: ผลงาน ${cnt} คน"><div class="dn">${x.name}</div>
+        <div class="dbar"><div class="df" style="width:${x.pct/dmax*100}%;background:${dok?'#7cc69b':'#eda49c'}"></div><div class="dt" style="left:${ind.target/dmax*100}%"></div></div>
+        <div class="dv"><span class="cnt">${cnt}</span> <span class="pct" style="color:${dok?'#0f7a3d':'#c0392b'}">${x.pct.toFixed(2)}%</span></div></div>`;
     }).join('');
     el.className='card '+(ok?'ok':'no');
-    el.innerHTML=`<div class="top"><div class="name">${ind.short}<small>${ind.name}</small></div>
-        <div class="badge ${ok?'ok':'no'}">${ok?'ผ่านเป้า':'ต่ำกว่าเป้า'} (${diff>0?'+':''}${diff})</div></div>
+    el.innerHTML=`<div class="name">${ind.short}</div>
       <div class="nums"><div class="val ${ok?'pass':'fail'}">${d.total.toFixed(2)}%</div>
-        <div class="tgt">เป้าหมาย ${ind.target}%</div>
-        <div class="raw">ผลงาน ${d.sumResult.toLocaleString()} / เป้า ${d.sumTarget.toLocaleString()}</div>${prevTxt}</div>
-      <div class="bar"><div class="fill" style="width:${fillW}%;background:${ok?'#2e9e5b':'#e05a4d'}"></div><div class="tline" style="left:${tPos}%"></div></div>
-      <button class="toggle" onclick="const n=this.nextElementSibling;n.style.display=(n.style.display==='none'?'block':'none');this.textContent=(n.style.display==='none'?'▸ แสดงรายอำเภอ':'▾ ซ่อนรายอำเภอ')">▾ ซ่อนรายอำเภอ</button>
-      <div><div class="dhead">รายอำเภอ — แถบสีคือผลงาน, เส้นทึบคือเป้า ${ind.target}%</div>${rows}</div>`;
+        <div class="tgt">เป้า ${ind.target}%</div>${prevTxt}
+        <div class="diff ${ok?'pass':'fail'}">${ok?'ผ่านเป้า':'ต่ำกว่าเป้า'} ${diff>0?'+':''}${diff}</div>
+        <div class="cnt">รวม ${d.sumResult.toLocaleString()}/${d.sumTarget.toLocaleString()} คน</div></div>${rows}`;
     cards.appendChild(el);
   });
 }
