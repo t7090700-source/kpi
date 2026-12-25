@@ -47,7 +47,7 @@ h2 { font-size:17px; color:#0f5132; margin:26px 0 4px; }
 table.cmp th.gp { background:#24583e; } table.cmp th.go { background:#2F6EA5; }
 table.cmp th.sub-o { background:#3d7db6; }
 .pacelab { position:absolute; transform:translateX(-50%); color:#C2621B; font-weight:600; white-space:nowrap; }
-.row2 { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:12px; margin-top:12px; }
+.row2 { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:12px; }
 .tile { background:#fff; border:1px solid #e3e8ee; border-radius:14px; padding:12px 18px; }
 .tile .t { font-size:14px; font-weight:600; }
 .tile .n { font-size:28px; font-weight:700; line-height:1.3; }
@@ -143,10 +143,10 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
 
   <h2 style="margin-top:14px">ตัวชี้วัด 10 ข้อที่ต้องติดตาม</h2>
   <div class="board"><div class="blegend" id="klegend"></div><div class="cols" id="prog"></div>
-    <div class="groups"><span style="grid-column:1/5">ตัวชี้วัดจังหวัด · โรงพยาบาลติดตาม (รวม รพ.สต.)</span><span class="o" style="grid-column:5/11">ตัวชี้วัด อบจ. · รพ.สต. ถ่ายโอน 10 แห่ง</span></div></div>
+    <div class="groups"><span style="grid-column:1/5">ตัวชี้วัดจังหวัด 5 ข้อ (มติ 25 ธ.ค. 69) · ข้อ 5 อยู่ด้านล่าง</span><span class="o" style="grid-column:5/11">ตัวชี้วัด อบจ. · รพ.สต. ถ่ายโอน 10 แห่ง</span></div></div>
   <div class="row2" id="row2"></div>
 
-  <h2>ครั้งบริการทันตกรรมรายเดือน</h2>
+  <h2>ครั้งบริการทันตกรรมรายเดือน (จังหวัด ข้อ 1)</h2>
   <div class="hint" id="visithint"></div>
   <div class="chartbox"><canvas id="visitChart"></canvas></div>
 
@@ -154,13 +154,14 @@ footer{ margin-top:18px; font-size:12.5px; color:#6b7785; }
   <div class="hint" id="h3">ตัวเลขใหญ่ = ร้อยละผลงาน · ตัวเลขเล็ก = ผลงาน / กลุ่มเป้าหมาย (คน)</div>
   <div class="tablewrap"><table class="cmp" id="unitTable"></table></div>
 
-  <footer>แหล่งข้อมูล: ระบบ HDC กระทรวงสาธารณสุข จ.มุกดาหาร · อำเภอนิคมคำสร้อย (รหัส 4902) · ดึงสดทุกครั้งที่เปิด · ข้อ 4.1 เทียบเป้าอำเภอ 17,877 ครั้ง ที่จังหวัดจัดสรรตามประชากร · ตัวชี้วัด อบจ. ใช้กลุ่มนอกสังกัดกระทรวง (รพ.สต. ถ่ายโอน) เฉพาะเขตรับผิดชอบ · ข้อ 7 ใช้กลุ่มเสี่ยงจากการคัดกรองปีงบก่อนหน้าเป็นฐานประมาณการ ผลการดูแลบันทึกใน HIS และติดตามผ่าน DMS Care Tools ยังไม่มีรายงานใน HDC</footer>
+  <footer>แหล่งข้อมูล: ระบบ HDC กระทรวงสาธารณสุข จ.มุกดาหาร · อำเภอนิคมคำสร้อย (รหัส 4902) · ดึงสดทุกครั้งที่เปิด · ตัวชี้วัดจังหวัด 5 ข้อ ตามมติที่ประชุมหัวหน้ากลุ่มงานทันตกรรม 25 ธ.ค. 2569 · ข้อ 1 เทียบเป้าอำเภอ 18,109 ครั้ง (จังหวัด 154,832 ครั้ง แบ่งตามสัดส่วนประชากร) · ข้อ 2 รอข้อมูลจาก รพ. · ข้อ 4 เป็นผลงานเรือนจำจังหวัด (หน่วย 22799) ที่ทุก รพ. ร่วมทีม · ตัวชี้วัด อบจ. ใช้กลุ่มนอกสังกัดกระทรวง (รพ.สต. ถ่ายโอน) เฉพาะเขตรับผิดชอบ · ข้อ 5 ใช้กลุ่มเสี่ยงจากการคัดกรองปีงบก่อนหน้าเป็นฐานประมาณการ ผลการดูแลบันทึกใน HIS และติดตามผ่าน DMS Care Tools ยังไม่มีรายงานใน HDC</footer>
 </div>
 
 <script>
 const API = "https://api-hdc.moph.go.th/v1/reports/province/data/";
 const DIST = "4902", HOSP = "11113";
-const VISIT_TARGET = 17877;
+// เป้าอำเภอนิคมคำสร้อย ตามมติประชุมหัวหน้ากลุ่มงานทันตกรรม 25 ธ.ค. 2569 (จังหวัด 154,832 ครั้ง แบ่งตามสัดส่วนประชากร)
+const VISIT_TARGET = 18109;
 const THAI_MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const FY_MONTHS = ["m10","m11","m12","m01","m02","m03","m04","m05","m06","m07","m08","m09"];
 const FY_LABEL = ["ต.ค.","พ.ย.","ธ.ค.","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย."];
@@ -171,12 +172,11 @@ const cleanName = s => (s||"").replace(/^\d+\s*:\s*/,'').replace(/โรงพ�
 
 // ===== ส่วนที่ 1: ตัวชี้วัดที่จังหวัดติดตาม (ทุกสังกัด) — ผู้รับผิดชอบ = กลุ่มงานทันตกรรม รพ.นิคมคำสร้อย =====
 const SP = [
-  { key:"visit", no:"4.1", name:"จำนวนครั้งบริการสุขภาพช่องปาก", who:"Feem", kind:"visit", unit:"ครั้ง", reports:["1b7a1fcbcd6cc2abae4c26d17d2b7045"] },
-  { key:"dm",    no:"3",   name:"ผู้ป่วยเบาหวานได้ตรวจช่องปาก", who:"Ple", kind:"pct", target:50, unit:"คน", reports:["cf714db04a8775d593e6a873d3dd3ea5"] },
-  { key:"ex612", no:"2.1", name:"เด็ก 6–12 ปี ได้รับการตรวจช่องปาก", who:"Ple", kind:"pct", target:50, unit:"คน", reports:["43ce04569a6a81b4577daa7e5dc07b3c"] },
-  { key:"seal",  no:"2.3", name:"เด็ก 6–12 ปี เคลือบหลุมร่องฟัน", who:"Ple", kind:"pct", target:20, unit:"คน", reports:["8b6e9aa2219613b9b6443a7724b7fd04"] },
-  { key:"dent",  no:"6",   name:"ฟันเทียมถอดได้ทั้งปาก/เกือบทั้งปาก", kind:"dent", unit:"ราย", reports:["8faa4dcd6a3b538eeef06383ff1fe41c","0bbcba70dfcb5a9581214c43ddde7bee"] },
-  { key:"eld",   no:"7",   name:"ผู้สูงอายุเสี่ยงช่องปากได้รับการดูแล", who:"Ple", kind:"eld", unit:"คน", prevYear:true, reports:["3ed685f555bc1579c821ecc548fc0ee2"] }
+  { key:"visit",  no:"1", name:"จำนวนครั้งบริการสุขภาพช่องปาก", who:"Feem", kind:"visit", unit:"ครั้ง", reports:["1b7a1fcbcd6cc2abae4c26d17d2b7045"] },
+  { key:"queue",  no:"2", name:"รพ. ไม่มีคิว / นัดได้ภายใน 1 เดือน", who:"Tab", kind:"wait", target:100 },
+  { key:"dm",     no:"3", name:"ผู้ป่วยเบาหวานได้ตรวจคัดกรองสุขภาพช่องปาก", who:"Ple", kind:"pct", target:50, unit:"คน", reports:["cf714db04a8775d593e6a873d3dd3ea5"] },
+  { key:"prison", no:"4", name:"ผู้ต้องขังได้รับบริการทันตกรรม (เรือนจำจังหวัด)", who:"", kind:"pct", target:80, unit:"คน", prison:true, reports:["99ccd1e29a5cdb81256fb3fa587698ef"] },
+  { key:"eld",    no:"5", name:"ผู้สูงอายุเสี่ยงช่องปากได้รับการดูแล", who:"Ple", kind:"eld", unit:"คน", prevYear:true, reports:["3ed685f555bc1579c821ecc548fc0ee2"] }
 ];
 const NODATA = [
   { no:"1",   name:"เด็ก 0–5 ปี ฟันดีไม่ผุ", why:"HDC ยังไม่ประมวลผล", who:"Am" },
@@ -207,16 +207,20 @@ function buildYearOptions(){ const sel=document.getElementById('year'); const cu
   for(let y=cur;y>=cur-3;y--){ const o=document.createElement('option'); o.value=y; o.textContent=y; sel.appendChild(o); } sel.value=cur; }
 function paceFor(fy){ const start=new Date(fy-543-1,9,1), end=new Date(fy-543,9,1), now=new Date();
   if(now>=end) return 100; if(now<=start) return 0; return (now-start)/(end-start)*100; }
-function qs(year, org){ return "table_display=provider&year="+year+"&month=ALL&zone=10&province_code=49&district_code="+DIST
+function qs(year, org, dist){ return "table_display=provider&year="+year+"&month=ALL&zone=10&province_code=49&district_code="+(dist||DIST)
   +"&subdistrict_code=ALL&department_code=ALL&organization_type="+org+"&ministry=ALL&hospital=ALL&service_plan=ALL"
   +"&jurisdiction_code=ALL&freeze_month=ALL&mental_code=ALL&mental_group_code=ALL&custom=[]"; }
-async function fetchRows(id, year, org){
-  const r=await fetch(API+id+"?"+qs(year,org||"ALL"),{headers:{Accept:"application/json",domain:"mdh"}});
+async function fetchRows(id, year, org, dist){
+  const r=await fetch(API+id+"?"+qs(year,org||"ALL",dist),{headers:{Accept:"application/json",domain:"mdh"}});
   const j=await r.json(); if(!j.ok) throw new Error(j.message||"API error");
   return (j.rows&&j.rows[0]&&j.rows[0].data)||[];
 }
+
 async function loadSP(ind, year){
-  const lists = await Promise.all(ind.reports.map(id=>fetchRows(id,year)));
+  if(ind.kind==="wait") return { units:{}, A:0, B:0, S:0, p:null, empty:true, wait:true };
+  // ผู้ต้องขัง: เรือนจำจังหวัดแห่งเดียว (หน่วย 22799 อยู่ อ.เมือง) ทุก รพ. ร่วมทีมออกหน่วย
+  const lists = ind.prison ? [(await fetchRows(ind.reports[0],year,"ALL","ALL")).filter(x=>String(x.a_code)==="22799")]
+                           : await Promise.all(ind.reports.map(id=>fetchRows(id,year)));
   const units = {};
   lists.forEach(rows=>rows.forEach(x=>{
     const u = units[x.a_code] = units[x.a_code] || { code:x.a_code, name:cleanName(x.a_name), A:0, B:0, S:0, months:FY_MONTHS.map(()=>0) };
@@ -244,7 +248,7 @@ async function loadAll(){
   const ok=r=>r.status==="fulfilled"?r.value:null;
   const [cur, prev, pc, pp] = await Promise.all([
     Promise.allSettled(SP.map(i=>loadSP(i, i.prevYear?year-1:year))),
-    Promise.allSettled(SP.map(i=>i.kind!=="eld" ? loadSP(i,year-1) : Promise.resolve(null))),
+    Promise.allSettled(SP.map(i=>i.kind!=="eld"&&i.kind!=="wait" ? loadSP(i,year-1) : Promise.resolve(null))),
     Promise.allSettled(PCU_IND.map(i=>loadPCU(i, year))),
     Promise.allSettled(PCU_IND.map(i=>loadPCU(i, year-1)))
   ]);
@@ -260,23 +264,23 @@ async function loadAll(){
   btn.disabled=false;
 }
 
-const SHORT = { visit:"ครั้งบริการ", dm:"เบาหวาน ตรวจช่องปาก", ex612:"เด็ก 6–12 ปี ตรวจช่องปาก", seal:"เคลือบ หลุมร่องฟัน",
-  util:"ใช้บริการ ทันตกรรม", f02:"ฟลูออไรด์ 0–2 ปี", f35:"ฟลูออไรด์ 3–5 ปี", eldex:"ผู้สูงอายุ ตรวจช่องปาก", f412:"ฟลูออไรด์ 4–12 ปี" };
+const SHORT = { visit:"ครั้งบริการ", queue:"ไม่มีคิว / นัดได้ ใน 1 เดือน", dm:"เบาหวาน ตรวจช่องปาก", prison:"ผู้ต้องขัง ได้รับบริการ",
+  util:"ใช้บริการ ทันตกรรม", f02:"ฟลูออไรด์ 0–2 ปี", f35:"ฟลูออไรด์ 3–5 ปี", eldex:"ผู้สูงอายุ ตรวจช่องปาก", f412:"ฟลูออไรด์ 4–12 ปี", seal:"เคลือบ หลุมร่องฟัน" };
 function kCol(key, no, name, who, d, q, kind, target, year, grp){
   const nm = `<div class="nm">${SHORT[key]||name}</div>`, cls = 'col'+(grp==='o'?' pcu':'')+(grp==='o'&&no==='1'?' g1':'');
   const tgt = kind==="visit" ? `เป้า ${fmt(VISIT_TARGET)} ครั้ง` : `เป้า ${target}%`;
-  if(!d || d.empty) return `<div class="${cls} nd" style="--p:0%;--pace:${PACE}%"><div class="val nodata">–</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div><div class="of">${d?'ยังไม่มีข้อมูล':'ดึงไม่สำเร็จ'}</div>${nm}<div class="who">ข้อ ${no}</div></div>`;
+  if(!d || d.empty) return `<div class="${cls} nd" style="--p:0%;--pace:${PACE}%"><div class="val nodata">–</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div><div class="of">${tgt}</div><div class="lowtag" style="display:block;color:#8a95a1">${d&&d.wait?'รอข้อมูลจาก รพ.':d?'ยังไม่มีข้อมูล':'ดึงไม่สำเร็จ'}</div>${nm}<div class="who">ข้อ ${no}${who?' · '+who:''}</div></div>`;
   const ofT = kind==="visit" ? d.p : d.p/target*100, low = ofT < PACE;
   const val = kind==="visit" ? `${fmt(d.A)}<small> ครั้ง</small>` : f2(d.p);
   const tip = `${name}\nผลงาน ${kind==='visit'?fmt(d.A)+' ครั้ง':fmt(d.A)+' จาก '+fmt(d.B)+' คน'}\n${tgt}\nได้ ${ofT.toFixed(0)}% ของเป้าทั้งปี`+(q&&!q.empty?`\nปี ${year-1}: ${kind==='visit'?fmt(q.A)+' ครั้ง':f2(q.p)}`:'');
   return `<div class="${cls}${low?' low':''}" title="${tip}" style="--p:${Math.max(1.5,Math.min(100,ofT))}%;--pace:${PACE}%">
     <div class="val">${val}</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div>
     <div class="of">${tgt}</div><div class="lowtag">ยังไม่ถึงเส้นประ</div>${nm}
-    <div class="who">ข้อ ${no}${who?' · '+who:''}</div></div>`;
+    <div class="who">ข้อ ${no}${who?' · '+who:''}${key==='prison'?' · ทั้งจังหวัด':''}</div></div>`;
 }
 function renderProg(data, pcu, year){
   let h = '';
-  data.filter(x=>x.ind.kind==="pct"||x.ind.kind==="visit").forEach(({ind,d,q})=>{ h += kCol(ind.key, ind.no, ind.name, ind.who, d, q, ind.kind, ind.target, year, 'p'); });
+  data.filter(x=>x.ind.kind!=="eld").forEach(({ind,d,q})=>{ h += kCol(ind.key, ind.no, ind.name, ind.who, d, q, ind.kind, ind.target, year, 'p'); });
   pcu.forEach(({ind,d,q},k)=>{ h += kCol(ind.key, ind.no, ind.name, '', d, q, 'pct', ind.target, year, 'o'); });
   document.getElementById('prog').innerHTML = h;
   const dd = new Date();
@@ -285,22 +289,15 @@ function renderProg(data, pcu, year){
 }
 
 function renderRow2(data, year){
-  const g = k => data.find(x=>x.ind.key===k);
-  const e = g('eld'), dn = g('dent');
+  const e = data.find(x=>x.ind.key==='eld');
   let h = '';
   if(e.d && !e.d.empty){
     const B=e.d.A, r=v=>fmt(Math.round(B*v));
-    h += `<div class="tile"><div class="t">จังหวัด ข้อ 7 ผู้สูงอายุเสี่ยงช่องปาก · <span class="who">${e.ind.who}</span></div>
-      <div class="n" style="color:#4A3680">${fmt(B)} คน</div>
-      <div class="d">กลุ่มเสี่ยงจากคัดกรอง 9 ด้าน ปี ${year-1} (คัดกรอง ${fmt(e.d.S)} คน) · ต้องดูแล 70% = <b>${r(.7)} คน</b></div>
-      <div class="steps"><span>มี.ค. 20% · ${r(.2)}</span><span>มิ.ย. 40% · ${r(.4)}</span><span>ก.ย. 70% · ${r(.7)}</span></div>
-      <div class="d" style="margin-top:4px">ผลการดูแล: ยังไม่มีรายงานใน HDC</div></div>`;
-  } else h += `<div class="tile"><div class="t">ข้อ 7 ผู้สูงอายุเสี่ยงช่องปาก</div><div class="n nodata">–</div></div>`;
-  if(dn.d){
-    h += `<div class="tile"><div class="t">จังหวัด ข้อ 6 ฟันเทียมถอดได้ทั้งปาก/เกือบทั้งปาก</div>
-      <div class="n" style="color:#2F6EA5">${fmt(dn.d.A)} ราย</div>
-      <div class="d">ก่อนวัยสูงอายุและผู้สูงอายุ · ยังไม่มีเป้าหมาย${dn.q?` · ปี ${year-1} ทั้งปี ${fmt(dn.q.A)} ราย`:''}</div></div>`;
-  } else h += `<div class="tile"><div class="t">ข้อ 6 ฟันเทียม</div><div class="n nodata">–</div></div>`;
+    h += `<div class="tile"><div class="t">จังหวัด ข้อ 5 ผู้สูงอายุเสี่ยงช่องปากได้รับการดูแล · <span class="who">${e.ind.who}</span></div>
+      <div class="n" style="color:#5B3F9E">${fmt(B)} คน</div>
+      <div class="d">กลุ่มเสี่ยงจากคัดกรอง 9 ด้าน ปี ${year-1} (คัดกรอง ${fmt(e.d.S)} คน) · ต้องดูแล 70% = <b>${r(.7)} คน</b> · ผลการดูแลยังไม่มีรายงานใน HDC</div>
+      <div class="steps"><span>มี.ค. 20% · ${r(.2)}</span><span>มิ.ย. 40% · ${r(.4)}</span><span>ก.ย. 70% · ${r(.7)}</span></div></div>`;
+  } else h += `<div class="tile"><div class="t">จังหวัด ข้อ 5 ผู้สูงอายุเสี่ยงช่องปาก</div><div class="n nodata">–</div></div>`;
   document.getElementById('row2').innerHTML = h;
 }
 
