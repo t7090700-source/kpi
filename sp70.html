@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KPI 2570 ทุกสังกัด — ตัวชี้วัดทันตสาธารณสุข รายอำเภอ</title>
+<title>KPI 2570 โรงพยาบาล — ตัวชี้วัดทันตสาธารณสุข จ.มุกดาหาร</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
@@ -29,7 +29,7 @@ h2 { font-size:16px; color:#0f5132; margin:24px 0 10px; }
 .scard .lbl { font-size:12.5px; color:#52606d; }
 .pass{color:#0f7a3d}.fail{color:#c0392b}.nodata{color:#8a95a1}
 .chartbox { background:#fff; border:1px solid #e3e8ee; border-radius:12px; padding:10px 16px; height:250px; }
-/* กราฟเล็กรายอำเภอ — เห็นครบ 6 ตัวชี้วัดพร้อมกัน */
+/* กราฟเล็กรายอำเภอ */
 .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
 .card { background:#fff; border:1px solid #e3e8ee; border-radius:10px; padding:8px 12px; cursor:pointer; min-width:0; }
 .card.ok{border-top:4px solid #2e9e5b}.card.no{border-top:4px solid #e05a4d}.card.nd{border-top:4px solid #c4ccd4}
@@ -121,12 +121,15 @@ table.cmp thead th{vertical-align:top;line-height:1.35;min-width:108px}
   .bcol .lowtag { grid-column:1/-1; text-align:left; }
 }
 .ov{grid-template-columns:minmax(0,1fr) 250px}
+@media (max-width:900px){ .card.visit{grid-column:1/-1} }
+@media (max-width:560px){ .cards{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .ov{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>KPI 2570 ทุกสังกัด — ตัวชี้วัดทันตสาธารณสุข รายอำเภอ</h1>
-  <div class="sub">สำนักงานสาธารณสุขจังหวัดมุกดาหาร · Service Plan สาขาสุขภาพช่องปาก · 7 ตัวชี้วัด (ไม่รวมข้อ 4.2 หมอพร้อม · 4.3 คิวนัด)</div>
+  <h1>KPI 2570 โรงพยาบาล — ตัวชี้วัดทันตสาธารณสุข จ.มุกดาหาร</h1>
+  <div class="sub">สำนักงานสาธารณสุขจังหวัดมุกดาหาร · 5 ตัวชี้วัด ตามมติที่ประชุมหัวหน้ากลุ่มงานทันตกรรม 25 ธ.ค. 2569 · ผลงานทุกสังกัด</div>
 
   <div class="toolbar">
     <label>ปีงบประมาณ <select id="year"></select></label>
@@ -137,40 +140,35 @@ table.cmp thead th{vertical-align:top;line-height:1.35;min-width:108px}
 
   <h2 style="margin:10px 0 6px">ภาพรวมจังหวัดเทียบเป้าหมายและปีก่อน</h2>
   <div class="ov"><div class="board"><div class="blegend" id="blegend"></div><div class="bcols" id="board"></div></div><div class="tiles" id="tiles"></div></div>
-  <div class="dhead" style="margin-top:5px">ข้อ 6 และ 7 เป็นจำนวน ไม่มีร้อยละผลงานให้เทียบ จึงแสดงเป็นตัวเลขแยก · ชี้ที่แท่งเพื่อดูผลงานปีก่อน</div>
+  <div class="dhead" style="margin-top:5px">ข้อ 2 และ 5 ยังไม่มีผลงานให้เทียบเป้า จึงแสดงแยกด้านข้าง · ชี้ที่แท่งเพื่อดูผลงานปีก่อน</div>
 
   <h2 style="margin:14px 0 0">ผลงานรายอำเภอ (เรียงตามผลงาน)</h2>
-  <div class="dhead" style="margin-bottom:6px">ตัวเลขขวามือ = ผลงานของอำเภอนั้น · ขีดดำ = เป้าทั้งปี · <span style="color:#C2621B">ขีดประสีส้ม = ควรได้ตามเวลา</span> · สีเขียว = ถึงขีดส้มแล้ว / สีแดง = ยังไม่ถึง · แตะที่กราฟเพื่อดูจำนวน</div>
+  <div class="dhead" style="margin-bottom:6px">ตัวเลขขวามือ = ผลงานของอำเภอนั้น · ขีดดำ = เป้าทั้งปี · <span style="color:#C2621B">ขีดประสีส้ม = ควรได้ตามเวลา</span> · สีเขียว = ถึงขีดส้มแล้ว / สีแดง = ยังไม่ถึง · แตะที่กราฟเพื่อดูจำนวน · ข้อ 2 และ 4 ไม่มีข้อมูลแยกอำเภอ</div>
   <div class="cards" id="cards"></div>
 
-  <footer>แหล่งข้อมูล: ระบบ HDC กระทรวงสาธารณสุข จ.มุกดาหาร · ทุกสังกัด · ดึงสดทุกครั้งที่เปิด · ข้อ 4.1 เทียบเป้ารายอำเภอที่จังหวัดจัดสรรตามประชากร (รวม 152,850 ครั้ง) · ข้อ 5 ใช้รายงานอัตราการใช้บริการทันตกรรม หน่วย 22799 สถานพยาบาลเรือนจำจังหวัดมุกดาหาร · ข้อ 7 แสดงเฉพาะกลุ่มเป้าหมาย เพราะผลการดูแลบันทึกใน DMS Care Tools ยังไม่มีรายงานใน HDC</footer>
+  <footer>แหล่งข้อมูล: ระบบ HDC กระทรวงสาธารณสุข จ.มุกดาหาร · ทุกสังกัด · ดึงสดทุกครั้งที่เปิด · ข้อ 1 เป้าจังหวัด 154,832 ครั้ง แบ่งเป็นเป้ารายอำเภอตามสัดส่วนประชากร · ข้อ 2 รอข้อมูลจาก รพ. · ข้อ 4 ใช้รายงานอัตราการใช้บริการทันตกรรม หน่วย 22799 สถานพยาบาลเรือนจำจังหวัดมุกดาหาร · ข้อ 5 แสดงเฉพาะกลุ่มเป้าหมาย เพราะผลการดูแลบันทึกใน DMS Care Tools ยังไม่มีรายงานใน HDC</footer>
 </div>
 
 <script>
 const API = "https://api-hdc.moph.go.th/v1/reports/province/data/";
 const THAI_MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
-// เป้าจำนวนครั้งบริการ ปี 2570 (จังหวัด 152,850) จัดสรรรายอำเภอตามสัดส่วนประชากร
-const VISIT_TARGET = 152850;
-const VISIT_DIST = {"เมืองมุกดาหาร":59970,"นิคมคำสร้อย":17877,"ดอนตาล":19845,"ดงหลวง":18706,"คำชะอี":19576,"หว้านใหญ่":8324,"หนองสูง":8553};
+// เป้าจำนวนครั้งบริการ ปี 2570 ตามมติ 25 ธ.ค. 2569 (จังหวัด 154,832) แบ่งรายอำเภอตามสัดส่วนประชากรเดิม
+const VISIT_TARGET = 154832;
+const VISIT_DIST = {"เมืองมุกดาหาร":60747,"นิคมคำสร้อย":18109,"ดอนตาล":20102,"ดงหลวง":18948,"คำชะอี":19830,"หว้านใหญ่":8432,"หนองสูง":8664};
 const n0=v=>{const x=parseFloat(v);return isNaN(x)?0:x;};
 const ohsp=r=>r[0].map(x=>({name:x.a_name,A:n0(x.result),B:n0(x.target)}));
 // kind: pct = ร้อยละ A/B เทียบเป้า · visit = จำนวนครั้งเทียบเป้าจำนวน · count = จำนวน ไม่มีเป้า
 const IND = [
-  { key:"ex612", no:"2.1", short:"เด็ก 6–12 ปี ได้รับการตรวจช่องปาก", clabel:["2.1 เด็ก 6–12 ปี","ตรวจช่องปาก"], kind:"pct", target:50, unit:"คน",
-    reports:["43ce04569a6a81b4577daa7e5dc07b3c"], map:ohsp },
-  { key:"seal", no:"2.3", short:"เด็ก 6–12 ปี เคลือบหลุมร่องฟันกรามแท้", clabel:["2.3 เด็ก 6–12 ปี","เคลือบหลุมร่องฟัน"], kind:"pct", target:20, unit:"คน",
-    reports:["8b6e9aa2219613b9b6443a7724b7fd04"], map:ohsp },
-  { key:"dm", no:"3", short:"เบาหวานได้ตรวจคัดกรองช่องปาก", clabel:["3 เบาหวาน","ตรวจช่องปาก"], kind:"pct", target:50, unit:"คน",
-    reports:["cf714db04a8775d593e6a873d3dd3ea5"], map:ohsp },
-  { key:"visit", no:"4.1", short:"จำนวนครั้งบริการสุขภาพช่องปาก", clabel:["4.1 ครั้งบริการ","(% ของเป้า)"], kind:"visit", target:100, unit:"ครั้ง",
+  { key:"visit", no:"1", short:"จำนวนครั้งบริการสุขภาพช่องปาก", kind:"visit", target:100, unit:"ครั้ง",
     reports:["1b7a1fcbcd6cc2abae4c26d17d2b7045"], map:r=>r[0].map(x=>({name:x.a_name,A:n0(x.result),B:VISIT_DIST[x.a_name]||0})) },
-  { key:"dent", no:"6", short:"ฟันเทียม", kind:"count", unit:"ราย",
-    reports:["8faa4dcd6a3b538eeef06383ff1fe41c","0bbcba70dfcb5a9581214c43ddde7bee"],
-    map:r=>{ const m={}; r.flat().forEach(x=>{ m[x.a_code]=m[x.a_code]||{name:x.a_name,A:0}; m[x.a_code].A+=n0(x.result)+n0(x.result1); }); return Object.values(m); } },
-  { key:"eld", no:"7", short:"ผู้สูงอายุเสี่ยงช่องปาก (กลุ่มเป้าหมาย)", kind:"count", unit:"คน", prevYear:true,
-    reports:["3ed685f555bc1579c821ecc548fc0ee2"], map:r=>r[0].map(x=>({name:x.a_name,A:n0(x.result8_2),S:n0(x.result8)})) },
-  { key:"prison", no:"5", short:"ผู้ต้องขังได้รับบริการทันตกรรม", clabel:["5 ผู้ต้องขัง","ได้รับบริการ"], kind:"pct", target:80, unit:"คน", td:"provider", single:true,
-    reports:["99ccd1e29a5cdb81256fb3fa587698ef"], map:r=>r[0].filter(x=>String(x.a_code)==="22799").map(x=>({name:"เรือนจำ",A:n0(x.result),B:n0(x.target)})) }
+  // ข้อ 2 ไม่มีรายงานที่ดึงได้ แสดงเป้าไว้ก่อน เมื่อได้ข้อมูลจาก รพ. ค่อยเติม
+  { key:"queue", no:"2", short:"รพ. ไม่มีคิว / นัดได้ใน 1 เดือน", kind:"wait", target:100 },
+  { key:"dm", no:"3", short:"ผู้ป่วยเบาหวานได้ตรวจคัดกรองสุขภาพช่องปาก", kind:"pct", target:50, unit:"คน",
+    reports:["cf714db04a8775d593e6a873d3dd3ea5"], map:ohsp },
+  { key:"prison", no:"4", short:"ผู้ต้องขังได้รับบริการทันตกรรม", kind:"pct", target:80, unit:"คน", td:"provider", single:true,
+    reports:["99ccd1e29a5cdb81256fb3fa587698ef"], map:r=>r[0].filter(x=>String(x.a_code)==="22799").map(x=>({name:"เรือนจำ",A:n0(x.result),B:n0(x.target)})) },
+  { key:"eld", no:"5", short:"ผู้สูงอายุเสี่ยงช่องปาก (กลุ่มเป้าหมาย)", kind:"count", unit:"คน", prevYear:true,
+    reports:["3ed685f555bc1579c821ecc548fc0ee2"], map:r=>r[0].map(x=>({name:x.a_name,A:n0(x.result8_2),S:n0(x.result8)})) }
 ];
 
 // ===== เส้น "ควรได้ตามเวลา": สัดส่วนของปีงบที่ผ่านไปแล้ว (ปีงบเริ่ม 1 ต.ค.) คำนวณใหม่ทุกครั้งที่เปิด =====
@@ -186,7 +184,7 @@ function boardCol(it){
   const low = it.ofT < PACE;
   return `<div class="bcol${low?' low':''}" title="${it.tip||''}" style="--p:${Math.max(1.5,Math.min(100,it.ofT))}%;--pace:${PACE}%">
     <div class="val">${it.valHtml}</div><div class="track"><i></i>${PACE<100?'<b></b>':''}</div>
-    <div class="of">${it.tgt}</div><div class="lowtag">${PACE<100?'ยังไม่ถึงเส้นประ':'ต่ำกว่าเป้า'}</div><div class="nm">${it.name}</div><div class="no">${it.no}</div></div>`;
+    <div class="of">${it.tgt}${it.ab?` · ${it.ab}`:''}</div><div class="lowtag">${PACE<100?'ยังไม่ถึงเส้นประ':'ต่ำกว่าเป้า'}</div><div class="nm">${it.name}</div><div class="no">${it.no}</div></div>`;
 }
 let chart=null;
 const fmt=n=>Number(n).toLocaleString("th-TH");
@@ -203,6 +201,7 @@ async function fetchRows(id,year,td){
   return (j.rows&&j.rows[0]&&j.rows[0].data)||[];
 }
 async function loadInd(ind,year){
+  if(ind.kind==="wait") return { rows:[], A:0, B:0, S:0, p:null, empty:true };
   const rows=ind.map(await Promise.all(ind.reports.map(id=>fetchRows(id,year,ind.td||"ampur")))).filter(d=>d.name);
   const A=rows.reduce((s,d)=>s+d.A,0); const B=ind.kind==="visit"?VISIT_TARGET:rows.reduce((s,d)=>s+(d.B||0),0);
   const has=ind.kind!=="count"; rows.forEach(d=>{ d.p=has&&d.B?d.A/d.B*100:null; });
@@ -226,24 +225,26 @@ async function loadAll(){
   btn.disabled=false;
 }
 function renderOverview(data,year){
-  const P=data.filter(x=>x.ind.kind!=="count").sort((a,b)=>a.ind.no.localeCompare(b.ind.no,"en",{numeric:true})); const v=x=>x&&x.p!=null?+x.p.toFixed(2):null;
-  document.getElementById('tiles').innerHTML=data.filter(x=>x.ind.kind==="count").map(({ind,d,q})=>{ const e=!d||d.empty;
+  const side=x=>x.ind.kind==="count"||x.ind.kind==="wait";
+  const P=data.filter(x=>!side(x)).sort((a,b)=>a.ind.no.localeCompare(b.ind.no,"en",{numeric:true})); const v=x=>x&&x.p!=null?+x.p.toFixed(2):null;
+  document.getElementById('tiles').innerHTML=data.filter(side).map(({ind,d,q})=>{ const e=!d||d.empty;
+    if(ind.kind==="wait") return `<div class="tile"><div class="name">${ind.no}. ${ind.short}</div><div class="val">เป้า ${ind.target}%</div><div class="tgt">ผลงาน: รอข้อมูลจาก รพ.</div></div>`;
     return `<div class="tile"><div class="name">${ind.no}. ${ind.short}</div><div class="val">${e?'–':fmt(d.A)+' '+ind.unit}</div>`
       +(ind.key==="eld"?(e?'':`<div class="tgt">ต้องดูแล 70% = ${fmt(Math.round(d.A*.7))} คน</div><div class="tgt">ผลการดูแล: รอข้อมูลจาก DMS</div>`):(q&&!q.empty?`<div class="prev">ปี ${year-1}: ${fmt(q.A)} ${ind.unit}</div>`:''))+'</div>'; }).join('');
-  const SHORT={ex612:"เด็ก 6–12 ปี ตรวจช่องปาก",seal:"เคลือบ หลุมร่องฟัน",dm:"เบาหวาน ตรวจช่องปาก",visit:"ครั้งบริการ",prison:"ผู้ต้องขัง ได้รับบริการ"};
+  const SHORT={visit:"จำนวนครั้งบริการ",dm:"เบาหวาน ตรวจคัดกรองช่องปาก",prison:"ผู้ต้องขัง ได้รับบริการทันตกรรม"};
   document.getElementById('blegend').innerHTML=paceLegend();
   document.getElementById('board').innerHTML=P.map(({ind,d,q})=>{
     const vis=ind.kind==="visit", tgt=vis?'เป้า '+fmt(VISIT_TARGET)+' ครั้ง':'เป้า '+ind.target+'%';
     if(!d||d.empty) return boardCol({name:SHORT[ind.key]||ind.short,no:'ข้อ '+ind.no,tgt,ofT:null});
     const ofT=vis?d.p:d.p/ind.target*100;
     const tip=`${ind.short}\nผลงาน ${vis?fmt(d.A)+' ครั้ง':fmt(d.A)+' จาก '+fmt(d.B)+' '+ind.unit}\n${tgt}\nได้ ${ofT.toFixed(0)}% ของเป้าทั้งปี`+(q&&!q.empty?`\nปี ${year-1}: ${vis?fmt(q.A)+' ครั้ง':f2(q.p)}`:'');
-    return boardCol({name:SHORT[ind.key]||ind.short,no:'ข้อ '+ind.no,tgt,ofT,tip,valHtml:vis?fmt(d.A)+'<small> ครั้ง</small>':f2(d.p)});
+    return boardCol({name:SHORT[ind.key]||ind.short,no:'ข้อ '+ind.no,tgt,ofT,tip,ab:vis?`ได้ ${d.p.toFixed(1)}% ของเป้า`:`${fmt(d.A)} จาก ${fmt(d.B)} ${ind.unit}`,valHtml:vis?fmt(d.A)+'<small> ครั้ง</small>':f2(d.p)});
   }).join('');
 }
 function renderCards(data,year){
   const cards=document.getElementById('cards'); cards.innerHTML='';
   cards.onclick=()=>cards.classList.toggle('showcnt');
-  data.forEach(({ind,d,q})=>{
+  data.filter(x=>x.ind.kind!=="wait"&&!x.ind.single).forEach(({ind,d,q})=>{
     const el=document.createElement('div'), wide=ind.single?' wide':'', nm=`<div class="name" title="${ind.short}">${ind.no}. ${ind.short}</div>`;
     cards.appendChild(el);
     const T=ind.kind==="visit"?'เป้า '+fmt(VISIT_TARGET)+' ครั้ง':'เป้า '+ind.target+'%';
